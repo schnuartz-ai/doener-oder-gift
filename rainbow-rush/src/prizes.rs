@@ -103,7 +103,7 @@ impl Course {
             1.,
             self.end - if self.size > 2 { 11.6 } else { 7.8 },
         );
-        assert!(prizes.len() <= 32);
+        assert!(prizes.len() <= 64);
     }
     pub fn points(&self, p: &Player) -> u32 {
         let mask = (1u32 << self.stars.len()) - 1;
@@ -112,7 +112,7 @@ impl Course {
                 .prizes
                 .iter()
                 .enumerate()
-                .filter(|(i, _)| p.collected & (1 << i) != 0)
+                .filter(|(i, _)| p.collected & (1u64 << i) != 0)
                 .map(|(_, item)| item.kind.points())
                 .sum::<u32>()
     }
@@ -135,7 +135,7 @@ impl Player {
     pub fn collect(&mut self, c: &Course, now: f32) -> u32 {
         let mut sound = 0;
         for (i, p) in c.prizes.iter().enumerate() {
-            if self.collected & (1 << i) != 0 || (self.d - p.d).abs() > 0.86 {
+            if self.collected & (1u64 << i) != 0 || (self.d - p.d).abs() > 0.86 {
                 continue;
             }
             let ring = matches!(p.kind, Ring | SkyRing);
@@ -143,7 +143,7 @@ impl Player {
             if (self.x - p.x).hypot(dy * 0.8) > if ring { 1.12 } else { 0.92 } {
                 continue;
             }
-            self.collected |= 1 << i;
+            self.collected |= 1u64 << i;
             self.last_prize = Some(p.kind);
             self.reward_time = 0.85;
             sound = 5;

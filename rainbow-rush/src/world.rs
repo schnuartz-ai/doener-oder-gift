@@ -2,7 +2,7 @@
 use crate::geometry::{Mat, I};
 use crate::prizes::{Pickup, Prize, FLIGHT, SLOW};
 pub const JUNGLE: usize = 7;
-pub const WORLDS: usize = JUNGLE + 1;
+pub const WORLDS: usize = 12;
 pub const HEIGHT: f32 = 5.2;
 pub const NAMES: [&str; WORLDS] = [
     "Kirschstart",
@@ -13,9 +13,14 @@ pub const NAMES: [&str; WORLDS] = [
     "Sternenpfad",
     "Wolkenschloss",
     "Lianendschungel",
+    "Windgipfel",
+    "Kugelhügel",
+    "Pendelpalast",
+    "Regenbogenkern",
 ];
 pub const COLORS: [u32; WORLDS] = [
     0xff3451, 0x27db70, 0xff842d, 0x16c7ff, 0xffcd21, 0x655aff, 0xe349f9, 0x13b679,
+    0x39c6ff, 0xd96b2b, 0xb04cff, 0xff5fa8,
 ];
 pub const SKINS: [u32; 8] = [
     0x09eced, 0xff4385, 0xb06aff, 0xffb21d, 0x59ef62, 0x4085ff, 0xff4853, 0xfff9df,
@@ -39,6 +44,7 @@ pub enum Kind {
     Right,
     Finish,
     BarBridge,
+    Boost,
 }
 use Kind::*;
 #[derive(Clone, Copy, Debug)]
@@ -71,6 +77,9 @@ pub enum Trap {
     Laser,
     SlowRay,
     Keeper,
+    Pendulum,
+    Boulder,
+    Wind,
 }
 #[derive(Clone, Copy)]
 pub struct Hazard {
@@ -86,6 +95,16 @@ impl Hazard {
         Rod {
             rotation: I.ry(-(t * 1.65 + self.d)),
         }
+    }
+    pub fn pendulum_angle(self, t: f32) -> f32 {
+        (t * 1.85 + self.d * 0.41 + self.side * 0.9).sin() * 0.92
+    }
+    pub fn pendulum_head(self, t: f32) -> (f32, f32) {
+        let a = self.pendulum_angle(t);
+        (a.sin() * 3.2, 4.35 - a.cos() * 3.2)
+    }
+    pub fn boulder_x(self, t: f32) -> f32 {
+        (t * 1.55 + self.d * 0.53 + self.side * 1.1).sin() * 3.05
     }
 }
 
@@ -129,6 +148,25 @@ pub struct Bar {
     pub solved: bool,
     pub carried: bool,
     pub holders: u8,
+}
+impl Bar {
+    pub fn grip_offset(&self, side: u8) -> f32 {
+        if self.need == 1 {
+            0.
+        } else if self.need == 2 {
+            if side == 2 {
+                self.len * 0.5
+            } else {
+                -self.len * 0.5
+            }
+        } else {
+            match side {
+                1 => -self.len * 0.5,
+                2 => 0.,
+                _ => self.len * 0.5,
+            }
+        }
+    }
 }
 pub struct Course {
     pub id: usize,
@@ -174,14 +212,18 @@ impl Course {
         let bank = if size > 2 { 12.8 } else { 7. };
         c.tile(Start, 0., 0., team_width, 9., 0.);
         let patterns = [
-            "jbchgwjp",
-            "wpmchgbrj",
-            "sbrchgjpw",
-            "mpwchgrms",
-            "sjmchgpbr",
-            "rpmchgswm",
-            "wsmprchgbspmr",
+            "jbczhgwjp",
+            "wpmchgzbrj",
+            "sbrchgjpwo",
+            "mpwchgrmsa",
+            "sjmchgpbrd",
+            "rpmchgswmo",
+            "wsmprchgbspmrd",
             "vtfchgrtmbs",
+            "zawmdcgzsbrH",
+            "ozfcmoghkdzb",
+            "dzmbacgdzksH",
+            "zafmdocbgkdoszHbmr",
         ];
         let mut side = 1.;
         for part in patterns[id].chars() {
@@ -259,10 +301,16 @@ impl Course {
                 'c' => {
                     c.tile(Check, 0., 0., 7., 6., 0.);
                 }
-                'h' => {
-                    c.tile(Tile, 0., 0., 9., 9., 0.);
-                    let need = if id == 0 { 1 } else { 2 };
-                    let len = if need == 2 { 4.2 } else { 2.2 };
+                'h' | 'H' => {
+                    let heavy = part == 'H';
+                    let need = if heavy { size.min(3) } else if id == 0 { 1 } else { 2 };
+                    let len = match need {
+                        1 => 2.2,
+                        2 => 4.2,
+                        _ => 5.8,
+                    };
+                    let width = if need == 3 { 11.5 } else { 9. };
+                    c.tile(Tile, 0., 0., width, 9., 0.);
                     let target_x = 0.;
                     let target_d = c.end - 1.2;
                     let solved = size == 1;
@@ -292,10 +340,53 @@ impl Course {
                         x: 0.,
                         d: start + gap * 0.5,
                         y: 0.,
-                        w: 2.6,
+                        w: if need == 3 { 3.4 } else { 2.6 },
                         l: gap + 0.6,
                     });
                     c.end = start + gap;
+                }
+                'z' => {
+                    c.tile(Tile, 0., 0., 7., 5.5, 0.);
+                    c.tile(Boost, 0., 0., 6., 8.5, 0.);
+                    c.tile(Tile, 0., 0., 7., 5.5, 0.);
+                }
+                'a' => {
+                    c.tile(Tile, 0., 0., 10.5, 16., 0.);
+                    c.traps.push(Hazard {
+                        kind: Trap::Wind,
+                        d: c.end - 8.,
+                        side,
+                    });
+                }
+                'd' => {
+                    c.tile(Tile, 0., 0., 8.5, 18., 0.);
+                    for i in 0..2 {
+                        c.traps.push(Hazard {
+                            kind: Trap::Pendulum,
+                            d: c.end - 5. - 7.5 * i as f32,
+                            side: if i == 0 { side } else { -side },
+                        });
+                    }
+                }
+                'o' => {
+                    c.tile(Tile, 0., 0., 8.5, 20., 0.);
+                    for i in 0..2 {
+                        c.traps.push(Hazard {
+                            kind: Trap::Boulder,
+                            d: c.end - 5. - 9.5 * i as f32,
+                            side: if i == 0 { side } else { -side },
+                        });
+                    }
+                }
+                'k' => {
+                    c.tile(Tile, 0., 0., 8., 14., 0.);
+                    let kd = c.end - 7.;
+                    c.keeper_d = Some(kd);
+                    c.traps.push(Hazard {
+                        kind: Trap::Keeper,
+                        d: kd,
+                        side: 1.,
+                    });
                 }
                 'g' => {
                     c.tile(Left, 0., 0., bank, 8., 0.);
@@ -591,23 +682,14 @@ impl Course {
                         } else if (ps[i].y - bar.y).abs() < 0.75 {
                             let near_d = (ps[i].d - bar.d).abs() < 1.05;
                             let mut chosen = 0u8;
-                            if bar.need == 1 {
-                                if near_d && (ps[i].x - bar.x).abs() < 1.05 {
-                                    chosen = 1;
+                            for side in 1..=bar.need as u8 {
+                                if ps[..n].iter().any(|q| q.bar == side) {
+                                    continue;
                                 }
-                            } else {
-                                let left_used = ps[..n].iter().any(|q| q.bar == 1);
-                                let right_used = ps[..n].iter().any(|q| q.bar == 2);
-                                if !left_used
-                                    && near_d
-                                    && (ps[i].x - (bar.x - bar.len * 0.5)).abs() < 1.05
-                                {
-                                    chosen = 1;
-                                } else if !right_used
-                                    && near_d
-                                    && (ps[i].x - (bar.x + bar.len * 0.5)).abs() < 1.05
-                                {
-                                    chosen = 2;
+                                let gx = bar.x + bar.grip_offset(side);
+                                if near_d && (ps[i].x - gx).abs() < 1.05 {
+                                    chosen = side;
+                                    break;
                                 }
                             }
                             if chosen != 0 {
@@ -655,17 +737,10 @@ impl Course {
                     } else {
                         let bx = bar.x;
                         let bd = bar.d;
-                        let len = bar.len;
-                        let need = bar.need;
                         for i in 0..n {
                             let side = ps[i].bar;
                             if side != 0 {
-                                let gx = if need == 2 {
-                                    bx + if side == 2 { len * 0.5 } else { -len * 0.5 }
-                                } else {
-                                    bx
-                                };
-                                ps[i].x = gx;
+                                ps[i].x = bx + bar.grip_offset(side);
                                 ps[i].d = bd;
                                 ps[i].vy = 0.;
                             }
@@ -680,17 +755,10 @@ impl Course {
                     bar.y = 0.18;
                     let bx = bar.x;
                     let bd = bar.d;
-                    let len = bar.len;
-                    let need = bar.need;
                     for i in 0..n {
                         let side = ps[i].bar;
                         if side != 0 {
-                            let gx = if need == 2 {
-                                bx + if side == 2 { len * 0.5 } else { -len * 0.5 }
-                            } else {
-                                bx
-                            };
-                            ps[i].x = gx;
+                            ps[i].x = bx + bar.grip_offset(side);
                             ps[i].d = bd;
                         }
                     }
@@ -839,7 +907,7 @@ pub struct Player {
     pub dive: Dive,
     pub check: usize,
     pub stars: u32,
-    pub collected: u32,
+    pub collected: u64,
     pub last_prize: Option<Prize>,
     pub reward_time: f32,
     pub flight: f32,
@@ -1002,6 +1070,9 @@ impl Player {
                     if floor.kind == Belt && floor.contains(self.x, self.d, now - step) {
                         self.d += step * 4.6;
                     }
+                    if floor.kind == Boost && floor.contains(self.x, self.d, now - step) {
+                        self.d += step * 8.4;
+                    }
                     if floor.kind == Moving && floor.contains(self.x, self.d, now - step) {
                         self.x += floor.at(now) - floor.at(now - step);
                     }
@@ -1115,6 +1186,48 @@ impl Player {
                         {
                             self.slowed = SLOW;
                             event = 12;
+                        }
+                    }
+                    Trap::Wind => {
+                        if rel.abs() < 8. && self.y < 4.2 {
+                            self.x += h.side * 2.4 * (now * 1.25 + h.d).sin() * step;
+                        }
+                    }
+                    Trap::Pendulum => {
+                        if self.stun <= 0. && rel.abs() < 0.88 {
+                            let (hx, hy) = h.pendulum_head(now);
+                            if (self.x - hx).abs() < 1.22
+                                && self.y < hy + 0.85
+                                && self.y + 2.1 > hy - 0.85
+                            {
+                                let side = if self.x >= hx { 1. } else { -1. };
+                                self.impulse = [side * 8.8, -5.4];
+                                self.stun = 1.1;
+                                self.vy = 6.6;
+                                self.air_jump = false;
+                                self.flight = 0.;
+                                self.dive = Dive::Ready;
+                                self.buffer = 0.;
+                                self.grace = 0.;
+                                event = 10;
+                            }
+                        }
+                    }
+                    Trap::Boulder => {
+                        if self.stun <= 0. && rel.abs() < 1.35 {
+                            let bx = h.boulder_x(now);
+                            if (self.x - bx).abs() < 1.62 && self.y < 1.78 {
+                                let side = if self.x >= bx { 1. } else { -1. };
+                                self.impulse = [side * 9.2, -4.8];
+                                self.stun = 1.05;
+                                self.vy = 6.4;
+                                self.air_jump = false;
+                                self.flight = 0.;
+                                self.dive = Dive::Ready;
+                                self.buffer = 0.;
+                                self.grace = 0.;
+                                event = 10;
+                            }
                         }
                     }
                     Trap::Keeper => {

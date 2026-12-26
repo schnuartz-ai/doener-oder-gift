@@ -496,9 +496,9 @@ impl Game {
                     "Zweimal springen, dann mit Shift hechten!",
                     "Flugtrank? Halte die Sprungtaste.",
                     "Überspringe rote Strahlen, sie bremsen!",
-                    "Halte C oder das Auge für den Rückblick.",
+                    "Pendel, Kugeln und Wind: Springen oder ausweichen!",
                     "Halte F oder Nehmen, um jemanden zu tragen.",
-                    "Hebt Stangen zu zweit in die Halterung!",
+                    "Hebt Stangen zu zweit oder zu dritt hoch!",
                     "Ringe und Obst bringen Punkte.",
                     "R bringt dich zur letzten Fahne.",
                     "Tippe oben für die Bestenliste oder drücke B.",
@@ -593,13 +593,25 @@ impl Game {
             }
             Maps => {
                 u.heading(x, y - 240., width, "Welten");
+                let cols = if WORLDS > 8 { 2 } else { 1 };
+                let bw = if cols == 2 {
+                    (width.min(500.) - 12.) / 2.
+                } else {
+                    width.min(417.)
+                };
+                let bh = if cols == 2 { 52. } else { 58. };
+                let gap = if cols == 2 { 60. } else { 63. };
+                let start = y - if cols == 2 { 172. } else { 167. };
                 for i in 0..WORLDS {
-                    let yy = y - 167. + i as f32 * 63.;
+                    let col = i % cols;
+                    let row = i / cols;
+                    let xx = x + (col as f32 - (cols - 1) as f32 * 0.5) * (bw + 12.);
+                    let yy = start + row as f32 * gap;
                     if u.btn(
-                        x,
+                        xx,
                         yy,
-                        width.min(417.),
-                        58.,
+                        bw,
+                        bh,
                         if self.stage == i {
                             0
                         } else if i == JUNGLE {
@@ -613,14 +625,14 @@ impl Game {
                         self.page = Pick
                     }
                     u.rect(
-                        x - width.min(417.) / 2. + 26.,
-                        yy - 13.,
-                        23.,
-                        23.,
+                        xx - bw / 2. + if cols == 2 { 20. } else { 26. },
+                        yy - 11.,
+                        if cols == 2 { 19. } else { 23. },
+                        if cols == 2 { 19. } else { 23. },
                         rgba(COLORS[i]),
                     );
                     if self.completed & (1 << i) != 0 {
-                        u.icon(x + width.min(417.) / 2. - 35., yy, 36., 10)
+                        u.icon(xx + bw / 2. - 32., yy, if cols == 2 { 30. } else { 36. }, 10)
                     }
                 }
             }
@@ -1320,6 +1332,30 @@ impl Game {
                 })
             {
                 "Spring weiter! Die Platten brechen weg."
+            } else if c
+                .floors
+                .iter()
+                .any(|f| f.kind == Kind::Boost && p.d > f.d - 6. && p.d < f.d + 5.)
+            {
+                "Schubfeld! Lauf weiter geradeaus!"
+            } else if c
+                .traps
+                .iter()
+                .any(|h| h.kind == Trap::Wind && (p.d - h.d).abs() < 9.)
+            {
+                "Wind! Gegenlenken und auf der Plattform bleiben!"
+            } else if c
+                .traps
+                .iter()
+                .any(|h| h.kind == Trap::Pendulum && p.d > h.d - 5. && p.d < h.d + 3.)
+            {
+                "Pendel! Spring oder lauf unter dem Hammer durch!"
+            } else if c
+                .traps
+                .iter()
+                .any(|h| h.kind == Trap::Boulder && p.d > h.d - 6. && p.d < h.d + 3.)
+            {
+                "Rollende Kugel! Spring rechtzeitig drüber!"
             } else if c
                 .traps
                 .iter()

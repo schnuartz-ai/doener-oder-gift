@@ -22,7 +22,7 @@ tick(640,450)
 for(let i=0;i<20;i++)tick()
 assert(tick(640,615)&4)
 assert.equal(game.write_save(),header[21])
-assert.equal(header[21],340)
+assert.equal(header[21],500)
 const saved=new Uint32Array(game.memory.buffer,header[20],header[21]/4)
 saved[5]=85; saved[6]=10000
 assert.equal(game.load_save(header[21]),1)

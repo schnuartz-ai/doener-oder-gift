@@ -1087,3 +1087,87 @@ fn local_game_lifts_the_bar_and_carries_a_teammate() {
     tick(&mut g, 1, 0);
     assert_eq!(g.players[1].x, g.players[0].x);
 }
+
+#[test]
+fn new_worlds_bring_wind_boulders_pendulums_and_triple_bars() {
+    for id in [8, 9, 10, 11] {
+        let c = Course::new(id);
+        assert!(c.end > 150., "world {}", id + 1);
+        assert!(c.prizes.len() <= 64 && c.prizes.len() > 12);
+        assert!(c.floors.iter().any(|f| f.kind == Kind::Boost));
+    }
+    assert!(Course::new(8).traps.iter().any(|h| h.kind == Trap::Wind));
+    assert!(Course::new(9).traps.iter().any(|h| h.kind == Trap::Boulder));
+    assert!(Course::new(10).traps.iter().any(|h| h.kind == Trap::Pendulum));
+    let heavy = Course::for_team(11, 4).bar.unwrap();
+    assert_eq!(heavy.need, 3);
+    assert_eq!(Course::for_team(11, 2).bar.unwrap().need, 2);
+}
+
+#[test]
+fn three_players_carry_the_heavy_bar_into_the_socket() {
+    let mut c = Course::for_team(11, 4);
+    let b = c.bar.unwrap();
+    assert_eq!(b.need, 3);
+    let mut ps = [Player::new(0); MAX_PLAYERS];
+    for side in 1..=3u8 {
+        stand(&mut ps[(side - 1) as usize], Pad(b.x + b.grip_offset(side), b.d));
+        ps[(side - 1) as usize].grab_held = true;
+    }
+    for i in 0..3 {
+        let rising = 1 << i;
+        c.update_bars(&mut ps[..4], 0b1111, rising);
+        ps[i].grab_held = false;
+    }
+    assert!(c.bar.unwrap().carried);
+    assert_eq!(c.bar.unwrap().holders.count_ones(), 3);
+    let mut solved = false;
+    for _ in 0..80 {
+        for i in 0..3 {
+            ps[i].d += 0.1;
+            ps[i].x += (b.target_x - ps[i].x).clamp(-0.1, 0.1);
+        }
+        if c.update_bars(&mut ps[..4], 0b1111, 0) {
+            solved = true;
+            break;
+        }
+    }
+    assert!(solved && c.bar.unwrap().solved && c.bar_open());
+}
+
+#[test]
+fn boost_floor_pushes_forward_and_wind_moves_sideways() {
+    let c = Course::new(8);
+    let boost = *c.floors.iter().find(|f| f.kind == Kind::Boost).unwrap();
+    let mut p = Player::new(0);
+    stand(&mut p, Pad(boost.x, boost.d));
+    let start = p.d;
+    p.advance(&c, true, 0.5, 0.5, Control::default());
+    assert!(p.d > start + 2., "boost moved {} m", p.d - start);
+    let h = *c.traps.iter().find(|h| h.kind == Trap::Wind).unwrap();
+    let mut w = Player::new(0);
+    stand(&mut w, Pad(0., h.d));
+    let t = (std::f32::consts::FRAC_PI_2 - h.d) / 1.25;
+    w.advance(&c, true, t, 0.05, Control::default());
+    assert!(w.x.abs() > 0.01);
+}
+
+#[test]
+fn boulder_and_pendulum_knock_back_without_counting_a_death() {
+    let c = Course::new(9);
+    let h = *c.traps.iter().find(|h| h.kind == Trap::Boulder).unwrap();
+    let t = (-h.d * 0.53 - h.side * 1.1) / 1.55;
+    let mut p = Player::new(0);
+    stand(&mut p, Pad(0., h.d));
+    let ev = p.advance(&c, true, t, 0.02, Control::default());
+    assert_eq!(ev, 10);
+    assert_eq!(p.deaths, 0);
+    let c = Course::new(10);
+    let h = *c.traps.iter().find(|h| h.kind == Trap::Pendulum).unwrap();
+    let t = (-h.d * 0.41 - h.side * 0.9) / 1.85;
+    let mut p = Player::new(0);
+    stand(&mut p, Pad(0., h.d));
+    let ev = p.advance(&c, true, t, 0.02, Control::default());
+    assert_eq!(ev, 10);
+    assert_eq!(p.deaths, 0);
+}

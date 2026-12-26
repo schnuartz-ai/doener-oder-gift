@@ -1,7 +1,7 @@
 {
  "engine": "wasm-v1",
  "title": "Rainbow Rush 3D",
- "objective": "Sammelt Ringe und Früchte, fliegt durch acht Welten und meistert die Teamaufgaben. Bei Punktgleichstand gewinnt die schnellere Zeit!",
+ "objective": "Sammelt Ringe und Früchte, fliegt durch zwölf Welten und meistert die Teamaufgaben. Bei Gleichstand zählt die Zeit!",
  "multiplayer": true,
  "netMode": "host",
  "maxPlayers": 5,

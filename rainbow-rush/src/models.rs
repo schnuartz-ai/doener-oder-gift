@@ -382,6 +382,7 @@ impl World {
             let m = base.at(f.at(t), f.y + shake, -f.d);
             let slab = match f.kind {
                 Kind::Belt => 0x342d62,
+                Kind::Boost => 0xff8a1f,
                 Kind::Fragile(_) if left > 0. && (left * 10.) as i32 % 2 == 0 => 0xff3155,
                 Kind::Fragile(_) => 0xffaa34,
                 Kind::Beam if c.id == JUNGLE => 0xd8833f,
@@ -450,6 +451,20 @@ impl World {
                     }
                     for s in [-1., 1.] {
                         self.block(m.at(2.15 * s, 0.06, 0.), 0.19, 0.15, 8.9, 0xffd536);
+                    }
+                }
+                Kind::Boost => {
+                    for i in 0..7 {
+                        let shift = (t * 8.4 + i as f32 * 1.4).rem_euclid(9.8) - 4.9;
+                        if shift.abs() < 4.4 {
+                            self.arrow(
+                                m.at(0., 0.075, -shift),
+                                if i % 2 == 0 { 0xfff27a } else { WHITE },
+                            );
+                        }
+                    }
+                    for s in [-1., 1.] {
+                        self.block(m.at(2.15 * s, 0.06, 0.), 0.19, 0.15, 8.2, 0xff5b17);
                     }
                 }
                 Kind::Fragile(_) => {
@@ -578,10 +593,12 @@ impl World {
         }
         for h in &c.traps {
             // Even after the runner passes the pivot, the tip can still hit.
-            let near = if h.kind == Trap::Spinner {
-                -Rod::REACH
-            } else {
-                -1.6
+            let near = match h.kind {
+                Trap::Spinner => -Rod::REACH,
+                Trap::Wind => -9.,
+                Trap::Boulder => -2.6,
+                Trap::Pendulum => -2.2,
+                _ => -1.6,
             };
             if depth(h.d) < near || depth(h.d) > 54. {
                 continue;
@@ -591,6 +608,9 @@ impl World {
             match h.kind {
                 Trap::SlowRay => self.ray(m, t),
                 Trap::Keeper => self.keeper(m.at(c.keeper_x, 0., 0.), t),
+                Trap::Pendulum => self.pendulum(m, *h, t),
+                Trap::Boulder => self.boulder(m, *h, t),
+                Trap::Wind => self.fan(m, *h, t),
                 Trap::Wall => {
                     if depth(h.d) < -0.72 {
                         continue;
@@ -675,12 +695,8 @@ impl World {
                     if b.carried { 0xfff1a6 } else { GOLD },
                 );
                 self.block(bm.at(0., 0., 0.01), b.len * 0.86, 0.11, 0.31, 0xff9f1c);
-                for s in [-1., 1.] {
-                    let gx = if b.need == 2 {
-                        s * b.len * 0.5
-                    } else {
-                        s * 0.72
-                    };
+                for side in 1..=b.need as u8 {
+                    let gx = b.grip_offset(side);
                     self.block(
                         bm.at(gx, 0., 0.),
                         0.27,
@@ -689,7 +705,7 @@ impl World {
                         if b.carried {
                             0x69ff8b
                         } else {
-                            TEAM_COLORS[if s < 0. { 0 } else { 1 }]
+                            TEAM_COLORS[(side as usize - 1) % MAX_PLAYERS]
                         },
                     );
                 }
@@ -697,7 +713,7 @@ impl World {
         }
         for (i, item) in c.prizes.iter().enumerate() {
             let z = depth(item.d);
-            if p.collected & (1 << i) == 0 && (-1.35..40.).contains(&z) {
+            if p.collected & (1u64 << i) == 0 && (-1.35..40.).contains(&z) {
                 self.prize(
                     base.at(item.x, item.height(t), -item.d),
                     item.kind,

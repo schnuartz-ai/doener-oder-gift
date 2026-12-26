@@ -208,7 +208,7 @@ impl Game {
                     .prizes
                     .iter()
                     .enumerate()
-                    .filter(|(i, f)| p.collected & (1 << i) != 0 && f.kind == kind)
+                    .filter(|(i, f)| p.collected & (1u64 << i) != 0 && f.kind == kind)
                     .count()
             };
             for (j, (title, n, rate)) in [

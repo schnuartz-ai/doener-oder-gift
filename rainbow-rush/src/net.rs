@@ -24,7 +24,7 @@ fn remote_dive(flags: u32) -> Dive {
 // gates and finishes the round. Never use an Iris peer id as an array index.
 const RUNNER: u32 = 0x52553250;
 const TEAM: u32 = 0x52553254;
-const BODY: usize = 12;
+const BODY: usize = 13;
 const BAR_AT: usize = 11 + BODY * MAX_PLAYERS;
 const SNAP: usize = BAR_AT + 6 + MAX_PLAYERS;
 pub const OUT_WORDS: usize = (2 + SNAP) * (MAX_PLAYERS - 1);
@@ -45,8 +45,9 @@ fn encode(p: Player, dst: &mut [u32]) {
         p.deaths.min(1_000_000),
         (p.bar as u32) | ((p.grab as u32) << 8) | ((p.carried as u32) << 16),
         p.stars,
-        p.collected,
+        p.collected as u32,
         ((p.flight * 1000.).round() as u32) | (((p.slowed * 1000.).round() as u32) << 16),
+        (p.collected >> 32) as u32,
     ]);
 }
 fn decode(src: &[u32]) -> Option<Player> {
@@ -60,7 +61,7 @@ fn decode(src: &[u32]) -> Option<Player> {
     let bar = (state & 255) as u8;
     let grab = ((state >> 8) & 255) as u8;
     let carried = ((state >> 16) & 255) as u8;
-    if bar > 2 || grab as usize > MAX_PLAYERS || carried as usize > MAX_PLAYERS {
+    if bar > 3 || grab as usize > MAX_PLAYERS || carried as usize > MAX_PLAYERS {
         return None;
     }
     let mut p = Player::new(src[0]);
@@ -79,7 +80,7 @@ fn decode(src: &[u32]) -> Option<Player> {
     p.grab = grab;
     p.carried = carried;
     p.stars = src[9];
-    p.collected = src[10];
+    p.collected = src[10] as u64 | ((src[12] as u64) << 32);
     p.flight = ((src[11] & 65535).min(6000) as f32) * 0.001;
     p.slowed = ((src[11] >> 16).min(10000) as f32) * 0.001;
     Some(p)

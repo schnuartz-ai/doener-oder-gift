@@ -1,4 +1,5 @@
-use crate::{geometry::*, prizes::Prize};
+use crate::{geometry::*, prizes::Prize, world::Hazard};
+use std::f32::consts::PI;
 impl World {
     pub(super) fn prize(&mut self, m: Mat, kind: Prize, t: f32, close: bool) {
         use Prize::*;
@@ -96,6 +97,68 @@ impl World {
         self.block(m.at(0., 0.74, 0.), 7.34, pulse, 0.21, 0xff0529);
         self.block(m.at(0., 0.74, 0.), 7.32, 0.061, 0.228, 0xffcec1);
         self.block(m.at(0., 0.035, 0.), 7.34, 0.04, 0.27, 0xd20043);
+    }
+
+    pub(super) fn pendulum(&mut self, m: Mat, h: Hazard, t: f32) {
+        let a = h.pendulum_angle(t);
+        let pivot = m.at(0., 4.35, 0.);
+        self.block(pivot.at(0., 0.16, 0.), 1.25, 0.38, 0.95, INK);
+        self.block(pivot.at(0., 0.16, 0.38), 0.76, 0.2, 0.14, GOLD);
+        let arm = pivot.rz(a);
+        self.block(arm.at(0., -1.6, 0.), 0.27, 3.2, 0.27, 0x3b2c66);
+        self.block(arm.at(0., -1.6, 0.06), 0.12, 3.0, 0.2, 0xffd125);
+        let head = arm.at(0., -3.2, 0.);
+        self.ball(head, 1.78, 1.58, 1.52, 0xff2a5e);
+        self.ball(head.at(0., 0.2, 0.44), 1.02, 0.52, 0.5, 0xff9bb4);
+        for s in [-1., 1.] {
+            self.block(head.at(s * 0.78, 0., 0.), 0.29, 0.57, 1.58, INK);
+        }
+        self.draw(DISC, pivot.at(0., 0.16, 0.).scale(0.82, 0.42, 0.82), GOLD);
+    }
+
+    pub(super) fn boulder(&mut self, m: Mat, h: Hazard, t: f32) {
+        let x = h.boulder_x(t);
+        let b = m.at(x, 1.02, 0.);
+        self.shadow(m.at(x, 0.045, 0.).scale(2.2, 0.02, 1.7));
+        self.ball(b, 2.15, 2.05, 2.05, 0xff7a1c);
+        self.ball(b.at(0., 0.18, 0.4), 1.55, 1.4, 1.45, 0xffb347);
+        for i in 0..3 {
+            let a = t * 2.2 + i as f32 * 2.094;
+            self.block(b.ry(a).at(0., 0., 0.86), 0.38, 1.8, 0.22, 0xffe08a);
+        }
+        self.ball(b.at(-0.38, 0.55, 0.86), 0.28, 0.28, 0.16, WHITE);
+    }
+
+    pub(super) fn fan(&mut self, m: Mat, h: Hazard, t: f32) {
+        let side = h.side;
+        let housing = m.at(-side * 4.65, 1.45, 0.);
+        self.block(housing.at(0., -0.62, 0.), 0.48, 1.95, 0.58, INK);
+        self.draw(DISC, housing.rx(PI / 2.).scale(1.38, 0.24, 1.38), 0x3b2c66);
+        self.draw(
+            DISC,
+            housing.rx(PI / 2.).at(0., 0., 0.14).scale(1.02, 0.13, 1.02),
+            0x8b7cff,
+        );
+        for i in 0..4 {
+            self.block(
+                housing.rz(t * 4.5 + i as f32 * PI / 2.).at(0., 0., 0.22),
+                0.32,
+                1.35,
+                0.16,
+                GOLD,
+            );
+        }
+        for i in 0..6 {
+            let wave = (t * 2.6 + i as f32 * 0.63).fract();
+            let x = -side * 3.9 + side * wave * 7.8;
+            self.block(
+                m.at(x, 0.95 + (i % 3) as f32 * 0.62, 0.16),
+                0.62,
+                0.1,
+                0.12,
+                if i % 2 == 0 { 0xd8fbff } else { WHITE },
+            );
+        }
     }
 
     pub(super) fn keeper(&mut self, m: Mat, t: f32) {

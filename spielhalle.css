@@ -21,7 +21,7 @@ iframe {
 }
 main {
   --ink: #120e30;
-  --card: min(42vw, 75svh, 545px);
+  --card: min(29vw, 70svh, 486px);
   min-height: 100svh;
   display: grid;
   justify-items: center;
@@ -82,6 +82,7 @@ nav { display: flex; gap: calc(.07 * var(--card)) }
 }
 .poster:focus-visible { outline: 4px solid white; outline-offset: 11px }
 .poster img { width: 100%; height: 100%; display: block; border-radius: 5.6cqw; pointer-events: none }
+.rainbow { --trim: #36ecff; --glow: #d7feff; --shade: #1199da }
 .platz { --trim: #91ec51; --glow: #dafa88; --shade: #42ad43 }
 .start {
   position: absolute;
@@ -113,7 +114,7 @@ nav { display: flex; gap: calc(.07 * var(--card)) }
 }
 .poster:active { transform: translateY(.6%) }
 @media (max-aspect-ratio: 1/1) {
-  main { --card: min(86vw, 44svh, 510px); gap: calc(.069 * var(--card)) }
+  main { --card: min(81vw, 29svh, 440px); gap: calc(.069 * var(--card)) }
   h1 { font-size: calc(.132 * var(--card)) }
   nav { flex-direction: column; gap: calc(.09 * var(--card)) }
 }

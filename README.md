@@ -2,8 +2,18 @@
 
 **[▶ Spielhalle öffnen](https://schnuartz-ai.github.io/doener-oder-gift/)**
 
-Zwei Spiele für Handy und PC. Das Gamepad oben links führt zurück zur Auswahl.
-Beim Wechsel im selben Tab bleiben beide Partien bis zum Neuladen geöffnet.
+Drei Spiele für Handy und PC. Das Gamepad oben links führt bei den beiden lokalen Spielen zurück zur Auswahl.
+Beim Wechsel im selben Tab bleiben die Partien bis zum Neuladen geöffnet.
+
+## [Rainbow Rush 3D](https://games.iris.to/npub1hcrkhzfjpm75mw039at8k4ufmqy4samrtjh6m5krvxldvh46xflqcd294r/rainbow-rush)
+
+Der 3D-Parcours öffnet sich in einem neuen Tab auf Iris Games. Wähle eine Figur oder
+erstelle über die drei Punkte deinen eigenen Avatar. Auf dem Handy läufst du mit den
+linken Pfeilen und springst rechts. Am PC funktionieren WASD oder Pfeiltasten und die Leertaste.
+
+Zu zweit öffnet ihr zuerst das Tor mit beiden Sternknöpfen. Bleibt später abwechselnd auf den
+Schaltern stehen, damit ihr beide die Brücke oder das Lasertor passieren könnt.
+Wählt dafür „Multiplayer“ und „Online spielen“ oder wechselt euch an einem Gerät ab.
 
 ## [Platz da!](https://schnuartz-ai.github.io/doener-oder-gift/#platz-da)
 
@@ -25,8 +35,8 @@ mitgeliefert, darum gibt es keinen Server und keinen KI-API-Schlüssel.
 
 ## Lokal spielen
 
-Öffne `index.html` in einem aktuellen Browser. Für beide Spiele sind alle Bilder,
-Schriften und Sounds lokal vorhanden. Zum Testen mit denselben Pfaden wie auf
+Öffne `index.html` in einem aktuellen Browser. Für die beiden lokalen Spiele sind alle Bilder,
+Schriften und Sounds lokal vorhanden. Rainbow Rush 3D braucht eine Internetverbindung. Zum Testen mit denselben Pfaden wie auf
 GitHub Pages kannst du einen lokalen Webserver starten.
 
 ```powershell

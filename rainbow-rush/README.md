@@ -31,7 +31,7 @@
 
 ## Lokale Entwicklung
 
-Der Quellcode liegt im öffentlichen Spielhalle-Repository. Eine lokale Sicherung liegt unter Ubuntu in `~/rainbow-rush-release/privat/1.5.0`. Das eigene Spiel enthält keinen JavaScript-Laufzeitcode. Die Quelldateien unter src/ werden mit dem Rust-Ziel wasm32-unknown-unknown direkt zu WebAssembly übersetzt.
+Der Quellcode liegt im öffentlichen Spielhalle-Repository. Eine lokale Sicherung liegt unter Ubuntu in `~/rainbow-rush-release/privat/1.5.2`. Das eigene Spiel enthält keinen JavaScript-Laufzeitcode. Die Quelldateien unter src/ werden mit dem Rust-Ziel wasm32-unknown-unknown direkt zu WebAssembly übersetzt.
 
 ```powershell
 ./build.ps1
@@ -43,6 +43,8 @@ Der Texturatlas ist fertig gebaut. Nur nach Änderungen an ui.js ist vor dem Bui
 
 Öffne zum Prüfen [Iris Games Create](https://games.iris.to/create) und wähle im Abschnitt „Play locally“ über „Open game folder“ den Ordner stage. Das Verzeichnis enthält nur die fünf öffentlichen Spieldateien.
 
+Wichtig für die Veröffentlichung: `stage/game.json`, `stage/game.wasm` und alle Dateien unter `stage/assets/` müssen vor dem Packen nicht ausführbar sein (`chmod 644`). Außerdem dürfen Control-Beschreibungen in `game.json` höchstens 32 Zeichen lang sein und die Objective höchstens 120 Zeichen. Iris Games lehnt sonst das Öffnen mit „Couldn’t open this game“ ab.
+
 ## Veröffentlichung
 
-Die Ausgabe 1.5.0 verwendet den Haps-Paketnamen `rainbow-rush` und die öffentliche Kennung `npub1hcrkhzfjpm75mw039at8k4ufmqy4samrtjh6m5krvxldvh46xflqcd294r`. Die lokal eingerichteten Werkzeuge, der Katalog `rainbow-rush-games` und die signierten Metadaten liegen in Ubuntu unter `~/rainbow-rush-release/`. Die private Signatur liegt separat in `~/.hashtree/keys`. Sichere diese Datei vertraulich für spätere Aktualisierungen. Sie gehört weder ins Projekt noch in das öffentliche Spielpaket.
+Die Ausgabe 1.5.2 verwendet den Haps-Paketnamen `rainbow-rush` und die öffentliche Kennung `npub1hcrkhzfjpm75mw039at8k4ufmqy4samrtjh6m5krvxldvh46xflqcd294r`. Die lokal eingerichteten Werkzeuge, der Katalog `rainbow-rush-games` und die signierten Metadaten liegen in Ubuntu unter `~/rainbow-rush-release/`. Die private Signatur liegt separat in `~/.hashtree/keys`. Sichere diese Datei vertraulich für spätere Aktualisierungen. Sie gehört weder ins Projekt noch in das öffentliche Spielpaket.

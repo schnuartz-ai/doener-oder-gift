@@ -4,6 +4,3 @@
 # Temporäre Entwicklungsdateien
 .DS_Store
 Thumbs.db
-
-# Privater Iris-Quellcode und lokales Build-Paket
-/rainbow-rush/

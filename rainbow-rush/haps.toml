@@ -1,0 +1,4 @@
+name = "rainbow-rush"
+version = "1.3.2"
+target = "iris-game-v1"
+description = "Rainbow Rush 3D – Springe allein oder im Team mit bis zu fünf Spielern durch acht Welten. Tragt Stangen gemeinsam zur Halterung, hebt euch gegenseitig hoch und öffnet Brücken und Lasertore!"

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -5 109 22" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="bun" x2="0" y2="100%">
+      <stop stop-color="#fffab4"/><stop offset=".18" stop-color="#ffdf53"/>
+      <stop offset=".56" stop-color="#ffc526"/><stop offset=".56" stop-color="#ffad16"/>
+      <stop offset="1" stop-color="#ff8825"/>
+    </linearGradient>
+    <linearGradient id="acid" x2="0" y2="100%">
+      <stop stop-color="#f8ffc2"/><stop offset=".18" stop-color="#bcff58"/>
+      <stop offset=".5" stop-color="#81ed2e"/><stop offset=".5" stop-color="#64dc30"/>
+      <stop offset="1" stop-color="#21b54a"/>
+    </linearGradient>
+    <path id="doener" fill-rule="evenodd" d="
+      M0 0h6v1h1v1h1v6H7v1H6v1H0zM3 2v6h1V7h1V3H4V2z
+      M10 0h6v1h1v8h-1v1h-6V9H9V1h1zm2 2v6h2V2z M10 -3h2v2h-2zm4 0h2v2h-2z
+      M18 0h3v2h1v2h1v1h1V0h3v10h-3V8h-1V7h-1V5h-1v5h-3z
+      M28 0h7v2h-4v2h3v2h-3v2h4v2h-7z
+      M36 0h7v1h1v4h-1v1h-1v1h1v1h1v2h-3V9h-1V7h-1v3h-3zM39 2v3h2V2z"/>
+    <path id="oder" fill-rule="evenodd" d="M47 3h3v5h-3zm1 1v3h1V4zM51 3h2v1h1v3h-1v1h-2zm1 1v3h1V4zM55 3h3v1h-2v1h2v1h-2v1h2v1h-3zM59 3h3v3h-1v1h1v1h-1V7h-1v1h-1zm1 1v1h1V4z"/>
+    <path id="gift" d="
+      M66 0h6v1h1v2h-3V2h-2v6h2V6h-1V4h4v6h-2v2h-1v-2h-4V9h-1V1h1z
+      M74 0h5v2h-1v6h1v2h-5V8h1V2h-1z
+      M80 0h7v2h-4v2h3v2h-3v4h-1v3h-1v-3h-1z
+      M88 0h7v3h-2v7h-3V3h-2z
+      M97 0h5v1h1v4h-1v1h-1v1h-3V5h1V4h1V2h-2v1h-2V1h1zm1 8h3v2h-3z"/>
+    <g id="mark"><use href="#doener"/><use href="#oder"/><use href="#gift"/></g>
+  </defs>
+  <g stroke="#201025" fill="#201025" stroke-width="3">
+    <use href="#mark" y="2"/>
+    <use href="#mark" y="1"/>
+    <use href="#mark"/>
+  </g>
+  <use href="#doener" y="1.5" fill="#a93220"/>
+  <use href="#gift" y="1.5" fill="#176042"/>
+  <use href="#oder" y="1" fill="#9e6875"/>
+  <use href="#doener" fill="url(#bun)"/>
+  <use href="#gift" fill="url(#acid)"/>
+  <use href="#oder" fill="#fff6d8"/>
+</svg>

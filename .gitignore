@@ -1,0 +1,6 @@
+# Lokale Serena-Konfiguration gehört nicht ins öffentliche Spiel-Repository.
+.serena/
+
+# Temporäre Entwicklungsdateien
+.DS_Store
+Thumbs.db

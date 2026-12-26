@@ -24,9 +24,9 @@ fn remote_dive(flags: u32) -> Dive {
 // gates and finishes the round. Never use an Iris peer id as an array index.
 const RUNNER: u32 = 0x52553250;
 const TEAM: u32 = 0x52553254;
-const BODY: usize = 9;
+const BODY: usize = 12;
 const BAR_AT: usize = 11 + BODY * MAX_PLAYERS;
-const SNAP: usize = BAR_AT + 5;
+const SNAP: usize = BAR_AT + 6 + MAX_PLAYERS;
 pub const OUT_WORDS: usize = (2 + SNAP) * (MAX_PLAYERS - 1);
 
 fn encode(p: Player, dst: &mut [u32]) {
@@ -44,6 +44,9 @@ fn encode(p: Player, dst: &mut [u32]) {
             | ((p.grab_held as u32) << 29),
         p.deaths.min(1_000_000),
         (p.bar as u32) | ((p.grab as u32) << 8) | ((p.carried as u32) << 16),
+        p.stars,
+        p.collected,
+        ((p.flight * 1000.).round() as u32) | (((p.slowed * 1000.).round() as u32) << 16),
     ]);
 }
 fn decode(src: &[u32]) -> Option<Player> {
@@ -75,6 +78,10 @@ fn decode(src: &[u32]) -> Option<Player> {
     p.bar = bar;
     p.grab = grab;
     p.carried = carried;
+    p.stars = src[9];
+    p.collected = src[10];
+    p.flight = ((src[11] & 65535).min(6000) as f32) * 0.001;
+    p.slowed = ((src[11] >> 16).min(10000) as f32) * 0.001;
     Some(p)
 }
 
@@ -103,6 +110,8 @@ pub struct Room {
     pub breaks: [f32; 4],
     pub bar: Option<Bar>,
     pub peers: [u8; MAX_PLAYERS],
+    pub times: [f32; MAX_PLAYERS],
+    pub keeper_x: f32,
 }
 #[derive(Default)]
 pub struct Session {
@@ -237,6 +246,16 @@ impl Session {
             holders,
         });
         let peers = std::array::from_fn(|i| ((msg[BAR_AT + 4] >> (i * 6)) & 63) as u8);
+        let keeper_x = f32::from_bits(msg[BAR_AT + 5]);
+        let times = std::array::from_fn(|i| f32::from_bits(msg[BAR_AT + 6 + i]));
+        if !keeper_x.is_finite()
+            || keeper_x.abs() > 2.61
+            || times
+                .iter()
+                .any(|t| !t.is_finite() || *t < 0. || *t > clock + 0.5)
+        {
+            return;
+        }
         self.received = msg[1];
         self.age = 0.;
         let flags = msg[6];
@@ -256,6 +275,8 @@ impl Session {
             breaks,
             bar,
             peers,
+            times,
+            keeper_x,
         });
     }
     pub fn receive(&mut self, words: &[u32], dt: f32) {
@@ -336,7 +357,10 @@ impl Session {
                 flags,
             ]);
             frame[9..13].copy_from_slice(&room.breaks.map(f32::to_bits));
-            for (dst, p) in frame[13..BAR_AT + 2].chunks_exact_mut(BODY).zip(room.players) {
+            for (dst, p) in frame[13..BAR_AT + 2]
+                .chunks_exact_mut(BODY)
+                .zip(room.players)
+            {
                 encode(p, dst);
             }
             if let Some(b) = room.bar {
@@ -355,6 +379,8 @@ impl Session {
                 .iter()
                 .enumerate()
                 .fold(0u32, |acc, (i, p)| acc | ((*p as u32 & 63) << (i * 6)));
+            frame[BAR_AT + 7] = room.keeper_x.to_bits();
+            frame[BAR_AT + 8..].copy_from_slice(&room.times.map(f32::to_bits));
             n += 2 + SNAP;
         }
         (n * 4) as u32

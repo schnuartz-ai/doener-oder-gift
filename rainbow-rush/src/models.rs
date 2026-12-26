@@ -1,5 +1,7 @@
 use crate::{geometry::*, world::*};
 use std::f32::consts::PI;
+#[path = "arcade.rs"]
+mod arcade;
 #[path = "jungle.rs"]
 mod jungle;
 impl World {
@@ -587,6 +589,8 @@ impl World {
             let m = base.at(0., 0., -h.d);
             let s = h.side;
             match h.kind {
+                Trap::SlowRay => self.ray(m, t),
+                Trap::Keeper => self.keeper(m.at(c.keeper_x, 0., 0.), t),
                 Trap::Wall => {
                     if depth(h.d) < -0.72 {
                         continue;
@@ -663,18 +667,43 @@ impl World {
                     );
                 }
                 let bm = base.at(b.x, b.y, -b.d);
-                self.block(bm, b.len, 0.27, 0.34, if b.carried { 0xfff1a6 } else { GOLD });
+                self.block(
+                    bm,
+                    b.len,
+                    0.27,
+                    0.34,
+                    if b.carried { 0xfff1a6 } else { GOLD },
+                );
                 self.block(bm.at(0., 0., 0.01), b.len * 0.86, 0.11, 0.31, 0xff9f1c);
                 for s in [-1., 1.] {
-                    let gx = if b.need == 2 { s * b.len * 0.5 } else { s * 0.72 };
+                    let gx = if b.need == 2 {
+                        s * b.len * 0.5
+                    } else {
+                        s * 0.72
+                    };
                     self.block(
                         bm.at(gx, 0., 0.),
                         0.27,
                         0.37,
                         0.46,
-                        if b.carried { 0x69ff8b } else { TEAM_COLORS[if s < 0. { 0 } else { 1 }] },
+                        if b.carried {
+                            0x69ff8b
+                        } else {
+                            TEAM_COLORS[if s < 0. { 0 } else { 1 }]
+                        },
                     );
                 }
+            }
+        }
+        for (i, item) in c.prizes.iter().enumerate() {
+            let z = depth(item.d);
+            if p.collected & (1 << i) == 0 && (-1.35..40.).contains(&z) {
+                self.prize(
+                    base.at(item.x, item.height(t), -item.d),
+                    item.kind,
+                    t + item.d,
+                    z < 23.,
+                );
             }
         }
         for (i, (x, y, d)) in c.stars.iter().enumerate() {
@@ -733,6 +762,30 @@ impl World {
                 a.grab != 0,
                 t,
             );
+            if a.flight > 0. {
+                for s in [-1., 1.] {
+                    let wing = m
+                        .ry(a.angle)
+                        .at(0.55 * s, 1.14, -0.23)
+                        .rz(s * (0.6 + 0.43 * (t * 15.).sin()));
+                    for j in 0..3 {
+                        self.ball(
+                            wing.at(s * (0.49 - j as f32 * 0.10), -0.18 * j as f32, 0.),
+                            1.24 - j as f32 * 0.19,
+                            0.31,
+                            0.21,
+                            if j == 1 { 0x70edff } else { WHITE },
+                        );
+                    }
+                }
+            }
+            if a.slowed > 0. {
+                self.draw(
+                    HOOP,
+                    m.at(0., 0.19, 0.).rx(PI * 0.5).scale(0.74, 0.74, 0.38),
+                    0xff2648,
+                );
+            }
             if i != active {
                 let badge = m
                     .at(0., 3.12, 0.)

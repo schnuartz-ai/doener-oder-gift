@@ -1,4 +1,7 @@
 use crate::{geometry::*, net::*, ui::*, world::*};
+#[path = "scoreboard.rs"]
+mod scoreboard;
+pub use scoreboard::{Record, RECORDS};
 
 pub fn format_time(t: f32) -> String {
     // Display resolution is 2 ms, rounded to the nearest even millisecond.
@@ -18,6 +21,7 @@ pub enum Page {
     Team,
     Play,
     Pause,
+    Scores,
     Finish,
     Won,
 }
@@ -60,6 +64,10 @@ pub struct Game {
     next_runner: Option<usize>,
     pub medal: u32,
     pub finish_time: f32,
+    pub times: [f32; MAX_PLAYERS],
+    pub records: [Record; RECORDS],
+    pub history: [Vec<(f32, u32)>; MAX_PLAYERS],
+    pub record_broken: bool,
     grab_prev: u32,
     pub peers: [u8; MAX_PLAYERS],
 }
@@ -96,6 +104,10 @@ impl Game {
             next_runner: None,
             medal: 0,
             finish_time: 0.,
+            times: [0.; MAX_PLAYERS],
+            records: [Record::default(); RECORDS],
+            history: std::array::from_fn(|_| vec![]),
+            record_broken: false,
             grab_prev: 0,
             peers: [63; MAX_PLAYERS],
         }
@@ -126,6 +138,11 @@ impl Game {
         self.next_runner = None;
         self.launch = mode == Solo;
         self.finish_time = 0.;
+        self.times = [0.; MAX_PLAYERS];
+        self.record_broken = false;
+        for line in &mut self.history {
+            line.clear();
+        }
         self.grab_prev = 0;
         self.peers = [63; MAX_PLAYERS];
         if mode == Solo && self.net.peer < 63 {
@@ -146,6 +163,8 @@ impl Game {
             breaks: self.course.breaks,
             open: self.open,
             done: matches!(self.page, Finish | Won),
+            times: self.times,
+            keeper_x: self.course.keeper_x,
             present: if self.ready() { self.present.max(1) } else { 0 },
             bar: self.course.bar,
             peers: self.peers,
@@ -169,7 +188,7 @@ impl Game {
                 }
             }
         }
-        if !self.ready() {
+        if !self.ready() || (self.net.role == 1 && matches!(self.page, Finish | Won)) {
             return;
         }
         match self.net.role {
@@ -207,13 +226,16 @@ impl Game {
                 self.players[self.active].grab = own.grab;
                 self.players[self.active].carried = own.carried;
                 self.players[self.active].bar = own.bar;
-                self.players[self.active].deaths = own.deaths;
-                if own.carried != 0
+                self.players[self.active].deaths = self.players[self.active].deaths.max(own.deaths);
+                if room.done
+                    || own.carried != 0
                     || (own.bar != 0 && self.course.bar.is_some_and(|b| b.carried))
                 {
                     self.players[self.active] = own;
                 }
                 self.peers = room.peers;
+                self.times = room.times;
+                self.course.keeper_x = room.keeper_x;
                 if self.peers[self.active] >= 63 && self.net.peer < 63 {
                     self.peers[self.active] = self.net.peer as u8;
                 }
@@ -233,7 +255,7 @@ impl Game {
                 self.course.ladder = room.ladder;
                 self.course.breaks = room.breaks;
                 self.open = room.open;
-                self.clock = if room.done {
+                self.clock = if room.done || self.present != self.course.all() {
                     room.clock
                 } else {
                     room.clock + self.net.age
@@ -258,7 +280,7 @@ impl Game {
         self.cursor = 0;
     }
     pub fn ready(&self) -> bool {
-        self.mode == Online && matches!(self.page, Play | Pause | Finish | Won)
+        self.mode == Online && matches!(self.page, Play | Pause | Scores | Finish | Won)
     }
     fn go(&mut self, u: &mut Ui) {
         self.dirty = true;
@@ -451,7 +473,7 @@ impl Game {
         let width = (u.w - 40.).min(590.);
 
         self.sync_room(u);
-        if self.page == Play || self.page == Pause {
+        if matches!(self.page, Play | Pause | Scores) {
             let page = self.page;
             self.play(u, g, dt);
             if page != self.page {
@@ -471,15 +493,15 @@ impl Game {
                 u.heading(x, y - 228., width, "So geht’s");
                 let lines = [
                     "Laufe mit Stick, Pfeilen oder WASD.",
-                    "Gelber Pfeil oder Leertaste zum Springen.",
-                    "Hechte mit Shift oder der blauen Taste.",
-                    "Im Sprung hechtest du noch weiter!",
+                    "Zweimal springen, dann mit Shift hechten!",
+                    "Flugtrank? Halte die Sprungtaste.",
+                    "Überspringe rote Strahlen, sie bremsen!",
                     "Halte C oder das Auge für den Rückblick.",
                     "Halte F oder Nehmen, um jemanden zu tragen.",
                     "Hebt Stangen zu zweit in die Halterung!",
-                    "Sammle Sterne auf dem Weg zum Ziel.",
+                    "Ringe und Obst bringen Punkte.",
                     "R bringt dich zur letzten Fahne.",
-                    "Jeder aktiviert nur die eigene Nummer.",
+                    "Tippe oben für die Bestenliste oder drücke B.",
                 ];
                 u.panel(x, y - 4., width, 384., 2);
                 for (i, line) in lines.iter().enumerate() {
@@ -758,73 +780,22 @@ impl Game {
                         rgba(COLORS[i % 7]),
                     );
                 }
-                u.heading(
-                    x,
-                    y - 214.,
-                    width,
-                    if self.page == Won {
-                        "Regenbogen geschafft!"
-                    } else {
-                        "Welt geschafft!"
-                    },
-                );
-                let fallback = if self.mode == Solo {
-                    "Du".to_string()
-                } else {
-                    format!("Spieler {}", self.active + 1)
-                };
-                u.name(
-                    x,
-                    y - 162.,
-                    width - 40.,
-                    24.,
-                    INK,
-                    self.peer_of(self.active),
-                    &fallback,
-                );
-                self.avatar(g, u, x, y - 90., 54., self.skin);
-                u.panel(x, y - 18., 240., 54., 2);
-                u.icon(x - 68., y - 22., 50., 11);
-                u.text(
-                    x + 22.,
-                    y - 21.,
-                    141.,
-                    30.,
-                    INK,
-                    &format!("{} / {}", self.medal, self.course.stars.len()),
-                );
-                u.panel(x, y + 40., 300., 50., 2);
-                u.text(
-                    x,
-                    y + 37.,
-                    272.,
-                    28.,
-                    INK,
-                    &format!("Zeit  {}", format_time(self.finish_time)),
-                );
-                u.panel(x, y + 94., 300., 46., 2);
-                u.text(
-                    x,
-                    y + 91.,
-                    272.,
-                    26.,
-                    INK,
-                    &format!("Gestorben: {}", self.players[self.active].deaths),
-                );
+                self.board(u, true);
                 if self.mode == Online && self.net.role == 2 {
+                    u.panel(x, y + 257., width, 55., 4);
                     u.text(
                         x,
-                        y + 160.,
-                        width,
-                        30.,
-                        INK,
+                        y + 254.,
+                        width - 28.,
+                        23.,
+                        WHITE,
                         "Der Host wählt die nächste Welt.",
                     );
                 } else if u.btn(
                     x,
-                    y + 166.,
-                    344.,
-                    78.,
+                    y + 257.,
+                    328.,
+                    67.,
                     0,
                     if self.page == Won {
                         "Noch mal!"
@@ -835,13 +806,13 @@ impl Game {
                 {
                     self.start(self.mode, (self.stage + 1) % WORLDS);
                 }
-                if u.btn(x, y + 246., 264., 62., 2, "Hauptmenü") {
+                if u.btn(x, y + 320., 252., 53., 2, "Hauptmenü") || u.press & (1 << 21) != 0 {
                     self.home()
                 }
             }
             _ => {}
         }
-        if page == self.page {
+        if page == self.page && !matches!(page, Finish | Won) {
             self.top(u);
         }
         if page != self.page {
@@ -852,6 +823,8 @@ impl Game {
         self.completed |= 1 << self.stage;
         self.dirty = true;
         self.finish_time = self.clock;
+        self.sample_scores();
+        self.remember_record();
         self.medal = self.players[self.active].stars.count_ones();
         self.page = if self.stage + 1 == WORLDS {
             Won
@@ -1008,7 +981,21 @@ impl Game {
                 || self.latch
                 || (!waiting && self.launch && (slots.near | slots.far) == pairs);
         }
-        let paused = !u.active || self.page == Pause;
+        let paused = !u.active || self.page != Play;
+        if !client && !waiting && (!paused || online) {
+            for i in 0..count {
+                if self.mode == Local && i != self.active {
+                    continue;
+                }
+                if slots.finish & (1 << i) == 0 {
+                    if online {
+                        self.times[i] = self.clock + dt;
+                    } else {
+                        self.times[i] += dt;
+                    }
+                }
+            }
+        }
         let me = &mut self.players[self.active];
         if (!paused || online) && !waiting {
             if !client {
@@ -1038,6 +1025,11 @@ impl Game {
                 u.beep = 4;
             }
         }
+        if !client && !waiting && (!paused || online) {
+            self.course
+                .track_keeper(&self.players[..count], dt, self.clock);
+        }
+        self.sample_scores();
         let c = &self.course;
         let p = self.players[self.active];
         let before = slots;
@@ -1061,7 +1053,9 @@ impl Game {
             0.
         };
         self.cam_x += (p.x * 0.79 * (1. - spread) - self.cam_x) * (dt * 10.).min(1.);
-        let track = if c.id == JUNGLE && p.d < c.cliff + 15. {
+        let track = if p.flight > 0. {
+            0.79
+        } else if c.id == JUNGLE && p.d < c.cliff + 15. {
             0.96
         } else {
             0.53
@@ -1103,33 +1097,56 @@ impl Game {
             slots,
         );
         if live {
-            let width = (u.w - 196.).min(518.);
+            let width = (if slim { u.w - 32. } else { u.w - 196. }).min(615.);
+            let px = x + width * 0.066;
             u.panel(x, top, width, 66., 4);
             u.text(
-                x - 39.,
-                top - 4.,
-                width - 113.,
-                31.,
+                x - width * 0.265,
+                top - 5.,
+                width * 0.405,
+                28.,
                 WHITE,
                 &format!("{}. {}", self.stage + 1, NAMES[self.stage]),
             );
-            u.icon(x + width / 2. - 67., top - 5., 46., 11);
             u.text(
-                x + width / 2. - 31.,
-                top - 4.,
-                45.,
-                31.,
-                WHITE,
-                &p.stars.count_ones().to_string(),
+                px,
+                top - 5.,
+                width * 0.193,
+                26.,
+                GOLD,
+                &format!("{} Pkt.", c.points(&p)),
             );
-            u.rect(x - width * 0.43, top + 25., width * 0.86, 7., rgba(INK));
+            let clock = self.times[self.active] as u32;
+            u.text(
+                x + width * 0.293,
+                top - 5.,
+                width * 0.17,
+                25.,
+                WHITE,
+                &format!("{}:{:02}", clock / 60, clock % 60),
+            );
+            for j in 0..3 {
+                let height = [13., 24., 18.][j];
+                u.rect(
+                    x + width * 0.423 + j as f32 * 7.,
+                    top + 6. - height,
+                    5.,
+                    height,
+                    rgba(0x66f8fe),
+                );
+            }
+            u.rect(x - width * 0.43, top + 22., width * 0.86, 7., rgba(INK));
             u.rect(
                 x - width * 0.43,
-                top + 25.,
+                top + 22.,
                 width * 0.86 * p.d / c.end,
                 7.,
                 rgba(COLORS[self.stage]),
             );
+            if u.hit(x, top, width, 60., true) || u.press & (1 << 13) != 0 {
+                self.page = Scores;
+                self.players[self.active].grab_held = false;
+            }
             let local = self.mode == Local;
             if coop {
                 let gap = if slim { 58. } else { 68. };
@@ -1201,6 +1218,9 @@ impl Game {
                 dynamic.as_str()
             } else if rear_view {
                 "Blick nach hinten"
+            } else if p.flight > 0. {
+                dynamic = format!("Flug {:.1} s   /   Zum Steigen Sprung halten", p.flight);
+                dynamic.as_str()
             } else if !self.launch {
                 dynamic = if slots.start & (1 << self.active) != 0 {
                     if local {
@@ -1245,9 +1265,10 @@ impl Game {
             } else if coop && p.d > c.gate - 12. && !self.latch {
                 dynamic = c.handoff_hint(self.active, &p, slots, local);
                 dynamic.as_str()
-            } else if c.bar.is_some_and(|b| {
-                !b.solved && p.d > b.spawn_d - 9. && p.d < b.target_d + 4.
-            }) {
+            } else if c
+                .bar
+                .is_some_and(|b| !b.solved && p.d > b.spawn_d - 9. && p.d < b.target_d + 4.)
+            {
                 let b = c.bar.unwrap();
                 dynamic = if b.need == 1 {
                     if b.carried {
@@ -1299,6 +1320,20 @@ impl Game {
                 })
             {
                 "Spring weiter! Die Platten brechen weg."
+            } else if c
+                .traps
+                .iter()
+                .any(|h| h.kind == Trap::SlowRay && (0.25..9.).contains(&(h.d - p.d)))
+            {
+                "Spring über den roten Bremsstrahl!"
+            } else if c.keeper_d.is_some_and(|d| (0.15..9.).contains(&(d - p.d))) {
+                "Weiche dem Torwart aus oder spring!"
+            } else if p.slowed > 0. {
+                dynamic = format!(
+                    "Gebremst für {:.1} s   /   Nutze den Doppelsprung!",
+                    p.slowed
+                );
+                dynamic.as_str()
             } else if p.d < 6. && p.grounded && self.stage == 0 {
                 if slim || u.flags & 2 != 0 {
                     "Links den Stick ziehen, rechts springen"
@@ -1307,9 +1342,9 @@ impl Game {
                 }
             } else if p.d < 16. && self.stage == 0 && p.dive == Dive::Ready {
                 if slim || u.flags & 2 != 0 {
-                    "Mit Hechten springst du weiter!"
+                    "Zweimal springen, dann hechten!"
                 } else {
-                    "Für mehr Weite im Sprung Shift drücken!"
+                    "Zweimal Leertaste, dann Shift!"
                 }
             } else if c
                 .floors
@@ -1349,6 +1384,24 @@ impl Game {
                 u.panel(x, ty, hw, 55., 2);
                 u.text(x, ty - 3., hw - 32., 27., INK, hint);
             }
+            if p.reward_time > 0. && p.last_prize != Some(crate::prizes::Prize::Potion) {
+                let (name, pts) = p
+                    .last_prize
+                    .map_or(("Stern", 5), |v| (v.label(), v.points()));
+                let yy = top + if coop { 200. } else { 135. } - 10. * (1. - p.reward_time);
+                u.panel(x, yy, 204., 44., 0);
+                u.text(x, yy - 2., 177., 22., INK, &format!("{name}  +{pts}"));
+            }
+            if p.flight > 0. || p.slowed > 0. {
+                let (value, limit, col) = if p.flight > 0. {
+                    (p.flight, crate::prizes::FLIGHT, 0x33edff)
+                } else {
+                    (p.slowed, crate::prizes::SLOW, 0xff2648)
+                };
+                let ty = top + if coop { 166. } else { 100. };
+                u.rect(x - 107., ty, 214., 8., rgba(INK));
+                u.rect(x - 105., ty + 2., 210. * value / limit, 4., rgba(col));
+            }
             if waiting
                 && self.net.role == 0
                 && u.flags & 16 != 0
@@ -1368,6 +1421,14 @@ impl Game {
             }
             if !waiting && !client && slots.finish == c.all() && (!coop || self.latch) {
                 self.finish(u);
+            }
+        } else if self.page == Scores {
+            u.rect(0., 0., u.w, u.h, 0xaa401b16);
+            self.board(u, false);
+            if u.btn(x, y + 265., 302., 74., 0, "Weiter")
+                || u.press & (128 | 1 << 13 | 1 << 21 | 1 << 20) != 0
+            {
+                self.page = Play;
             }
         } else {
             u.rect(0., 0., u.w, u.h, 0x96401b16);
@@ -1392,6 +1453,9 @@ impl Game {
             }
             if u.btn(x, y + 203., 326., 77., 1, "Hauptmenü") {
                 self.home()
+            }
+            if u.btn(x, y + 292., 326., 67., 0, "Bestenliste") || u.press & (1 << 13) != 0 {
+                self.page = Scores;
             }
         }
     }

@@ -6,8 +6,12 @@
 
 - Wähle **Singleplayer** oder **Multiplayer**, tippe eine Figur an und wähle bei Bedarf über den Weltnamen eine der acht Strecken. Über **… → Avatar erstellen** kannst du dir nach der Frage „Bist du weiblich oder männlich?“ eine Figur mit Anzug, Ohren und Schal zusammenstellen.
 - **Handy** – Ziehe den blauen Punkt im Kreis links in die gewünschte Richtung. Wenn du über den Rand hinausziehst, bleibt der Stick aktiv. Loslassen stoppt die Figur. Springen, Hechten und die Augentaste kannst du gleichzeitig rechts bedienen. Bei aktivierter Bildschirmdrehung passt sich das Spiel automatisch an Hoch- oder Querformat an.
-- **Tastatur** – W läuft vorwärts, S rückwärts, A nach links und D nach rechts. Auch die Pfeiltasten funktionieren. Mit der Leertaste springst du, mit F nimmst du jemanden oder eine Stange, mit R geht es zur letzten Fahne und mit E pausierst du. Für eine kleine Korrektur im Sprung tippst du kurz A oder D an. Der blaue Punkt links zeigt die Laufrichtung. Im Iris-Menü (Shift + Tab) kannst du die vier Richtungen einzeln belegen.
+- **Tastatur** – W läuft vorwärts, S rückwärts, A nach links und D nach rechts. Auch die Pfeiltasten funktionieren. Mit der Leertaste springst du (in der Luft ein zweites Mal für den Doppelsprung), mit F nimmst du jemanden oder eine Stange, mit B öffnest du die Bestenliste, mit R geht es zur letzten Fahne und mit E pausierst du. Für eine kleine Korrektur im Sprung tippst du kurz A oder D an. Der blaue Punkt links zeigt die Laufrichtung. Im Iris-Menü (Shift + Tab) kannst du die vier Richtungen einzeln belegen.
 - **Hechten** – Drücke kurz die linke oder rechte Umschalttaste (Shift) oder tippe auf „Hechten“ neben dem gelben Sprungknopf. Die Figur hechtet in Laufrichtung, im Stand nach vorn. Für mehr Weite springst du zuerst und hechtest am höchsten Punkt. Pro Sprung geht das einmal. Nach der Landung rutschst du kurz auf dem Bauch weiter.
+- **Doppelsprung und Flugtrank** – In der Luft kannst du mit der Leertaste ein zweites Mal springen. Wer einen Flugtrank einsammelt, kann 6 Sekunden lang fliegen: Springen halten lässt die Figur steigen, Loslassen sinken. Die sichtbare Restzeit steht oben; danach fällt sie wieder normal.
+- **Ringe und Früchte** – Goldringe bringen 10, Himmelsringe 25, Äpfel 15, Trauben 30 und Sterne 5 Punkte. Jede Figur sammelt ihre eigenen Gegenstände, der Punktestand läuft pro Spieler mit.
+- **Roter Bremsstrahl** – Der rote Strahl tötet nicht, sondern bremst für 10 Sekunden: Du läufst langsamer und springst niedriger. Die Restzeit wird oben angezeigt, danach regeneriert sich die Figur. In einigen Welten wirft dich zusätzlich ein Torwart aus der Bahn.
+- **Bestenliste** – Tippe oben auf die Anzeige oder drücke B (auch in der Pause). Die Bestenliste zeigt alle Spieler nach Punkten und Zeit, dazu Stürze und den Punkteverlauf über die Zeit. Pro Welt und Teamgröße wird der beste Punktestand mit kürzester Zeit gespeichert.
 - **Blick nach hinten** – halte C oder die Augentaste über dem Sprungknopf gedrückt. Die Laufrichtung bleibt gleich. Beim Loslassen schaust du wieder nach vorne.
 - **Nehmen** – Halte F (am Handy „Nehmen“) neben einer Spielfigur gedrückt, um sie hochzuheben und herumzutragen. Beim Loslassen wird sie wieder abgesetzt.
 - **Stangen** – Auf jeder Strecke liegt eine goldene Stange vor einer Lücke. Drücke an einem Ende F, um sie festzuhalten, und hebe sie mit genügend Spielern an den Griffen hoch. Tragt sie zusammen in die goldene Halterung, dann wird die Brücke über die Lücke frei. In der ersten Welt reicht eine Person, ab der zweiten Welt sind zwei Personen gleichzeitig nötig. Am Handy stehen dafür „Nehmen“ und „Wechsel“ bereit.
@@ -25,7 +29,7 @@
 
 ## Lokale Entwicklung
 
-Der Quellcode liegt im öffentlichen Spielhalle-Repository. Eine lokale Sicherung liegt unter Ubuntu in `~/rainbow-rush-release/privat/1.3.2`. Das eigene Spiel enthält keinen JavaScript-Laufzeitcode. Die Quelldateien unter src/ werden mit dem Rust-Ziel wasm32-unknown-unknown direkt zu WebAssembly übersetzt.
+Der Quellcode liegt im öffentlichen Spielhalle-Repository. Eine lokale Sicherung liegt unter Ubuntu in `~/rainbow-rush-release/privat/1.4.0`. Das eigene Spiel enthält keinen JavaScript-Laufzeitcode. Die Quelldateien unter src/ werden mit dem Rust-Ziel wasm32-unknown-unknown direkt zu WebAssembly übersetzt.
 
 ```powershell
 ./build.ps1
@@ -39,4 +43,4 @@ Der Texturatlas ist fertig gebaut. Nur nach Änderungen an ui.js ist vor dem Bui
 
 ## Veröffentlichung
 
-Die Ausgabe 1.3.2 verwendet den Haps-Paketnamen `rainbow-rush` und die öffentliche Kennung `npub1hcrkhzfjpm75mw039at8k4ufmqy4samrtjh6m5krvxldvh46xflqcd294r`. Die lokal eingerichteten Werkzeuge, der Katalog `rainbow-rush-games` und die signierten Metadaten liegen in Ubuntu unter `~/rainbow-rush-release/`. Die private Signatur liegt separat in `~/.hashtree/keys`. Sichere diese Datei vertraulich für spätere Aktualisierungen. Sie gehört weder ins Projekt noch in das öffentliche Spielpaket.
+Die Ausgabe 1.4.0 verwendet den Haps-Paketnamen `rainbow-rush` und die öffentliche Kennung `npub1hcrkhzfjpm75mw039at8k4ufmqy4samrtjh6m5krvxldvh46xflqcd294r`. Die lokal eingerichteten Werkzeuge, der Katalog `rainbow-rush-games` und die signierten Metadaten liegen in Ubuntu unter `~/rainbow-rush-release/`. Die private Signatur liegt separat in `~/.hashtree/keys`. Sichere diese Datei vertraulich für spätere Aktualisierungen. Sie gehört weder ins Projekt noch in das öffentliche Spielpaket.

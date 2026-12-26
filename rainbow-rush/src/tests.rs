@@ -631,7 +631,10 @@ fn run(c: &mut Course, start: f32) -> bool {
             if h.kind == Trap::Press && (2.6..3.0).contains(&ahead) && p.grounded {
                 input.jump = true
             }
-            if h.kind == Trap::Spinner && (2.6..3.0).contains(&ahead) && p.grounded {
+            if matches!(h.kind, Trap::Spinner | Trap::SlowRay | Trap::Keeper)
+                && (2.6..3.0).contains(&ahead)
+                && p.grounded
+            {
                 input.jump = true
             }
         }

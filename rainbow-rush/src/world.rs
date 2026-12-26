@@ -309,11 +309,19 @@ impl Course {
                     }
                     c.tile(Right, 0., 0., bank, 8., 11.);
                     c.tile(Tile, 0., 0., 8., 13., 0.);
-                    c.traps.push(Hazard { kind: Trap::SlowRay, d: c.end-7., side: 1. });
+                    c.traps.push(Hazard {
+                        kind: Trap::SlowRay,
+                        d: c.end - 7.,
+                        side: 1.,
+                    });
                     if matches!(id, 2 | 4 | 6 | JUNGLE) {
                         c.tile(Tile, 0., 0., 8., 12., 0.);
-                        c.keeper_d = Some(c.end-6.);
-                        c.traps.push(Hazard { kind: Trap::Keeper, d: c.end-6., side: 1. });
+                        c.keeper_d = Some(c.end - 6.);
+                        c.traps.push(Hazard {
+                            kind: Trap::Keeper,
+                            d: c.end - 6.,
+                            side: 1.,
+                        });
                     }
                 }
                 _ => unreachable!(),
@@ -1009,13 +1017,16 @@ impl Player {
             if flying {
                 self.buffer = 0.;
                 self.air_jump = false;
-            } else if self.buffer > 0. && (self.grace > 0. || self.air_jump) && self.dive == Dive::Ready {
+            } else if self.buffer > 0.
+                && (self.grace > 0. || self.air_jump)
+                && self.dive == Dive::Ready
+            {
                 let first = self.grace > 0.;
                 self.air_jump = first;
-                self.vy = if first {9.8} else {9.1} * if self.slowed>0. {0.83} else {1.};
+                self.vy = if first { 9.8 } else { 9.1 } * if self.slowed > 0. { 0.83 } else { 1. };
                 self.buffer = 0.;
                 self.grace = 0.;
-                event = if first {2} else {3};
+                event = if first { 2 } else { 3 };
             }
             // Only the first substep sees the button edge. Lock the launch
             // direction so releasing the pad mid-flight keeps the momentum.
@@ -1056,8 +1067,8 @@ impl Player {
                     (self.angle.sin() * speed, -self.angle.cos() * speed)
                 }
             };
-            let speed_factor = if self.slowed>0. {0.78} else {1.};
-            let (vx,vd)=(vx*speed_factor,vd*speed_factor);
+            let speed_factor = if self.slowed > 0. { 0.78 } else { 1. };
+            let (vx, vd) = (vx * speed_factor, vd * speed_factor);
             let kick = ((self.stun - 0.62) / 0.48).clamp(0., 1.);
             self.x += (vx * (1. - kick) + self.impulse[0] * kick) * step;
             self.d = (self.d + (vd * (1. - kick) + self.impulse[1] * kick) * step)
@@ -1070,15 +1081,23 @@ impl Player {
             }
             // Air moves must respect unsolved team stations, including gaps
             // which used to be too long for a single jump.
-            if let Some(b)=c.bar.filter(|b|!b.solved) {
-                let edge=b.target_d+1.12;
-                if old.1<=edge {self.d=self.d.min(edge);}
+            if let Some(b) = c.bar.filter(|b| !b.solved) {
+                let edge = b.target_d + 1.12;
+                if old.1 <= edge {
+                    self.d = self.d.min(edge);
+                }
             }
-            if !open && old.1<=c.gate+4. { self.d=self.d.min(c.gate+4.); }
-            if self.flight>0. && self.dive==Dive::Ready {
-                let target = if input.thrust || self.flight > FLIGHT-0.44 {4.8} else {-2.65};
-                self.vy += (target-self.vy).clamp(-25.*step,25.*step);
-                self.vy = self.vy.min(((5.35-self.y)*6.).max(0.));
+            if !open && old.1 <= c.gate + 4. {
+                self.d = self.d.min(c.gate + 4.);
+            }
+            if self.flight > 0. && self.dive == Dive::Ready {
+                let target = if input.thrust || self.flight > FLIGHT - 0.44 {
+                    4.8
+                } else {
+                    -2.65
+                };
+                self.vy += (target - self.vy).clamp(-25. * step, 25. * step);
+                self.vy = self.vy.min(((5.35 - self.y) * 6.).max(0.));
             } else {
                 self.vy -= 23.5 * step;
             }
@@ -1088,23 +1107,33 @@ impl Player {
                 let rel = self.d - h.d;
                 match h.kind {
                     Trap::SlowRay => {
-                        if rel.abs()<0.34 && self.x.abs()<3.78 && self.y<0.88 && self.y > -1.5 && self.slowed <= 0. {
+                        if rel.abs() < 0.34
+                            && self.x.abs() < 3.78
+                            && self.y < 0.88
+                            && self.y > -1.5
+                            && self.slowed <= 0.
+                        {
                             self.slowed = SLOW;
-                            event=12;
+                            event = 12;
                         }
                     }
                     Trap::Keeper => {
-                        if self.stun<=0. && rel.abs()<0.77 && (self.x-c.keeper_x).abs()<1.25 && self.y<1.38 && self.y > -1. {
-                            let side=if self.x>=c.keeper_x {1.} else {-1.};
-                            self.impulse=[side*8.6,-7.2];
-                            self.stun=1.1;
-                            self.vy=6.9;
-                            self.air_jump=false;
-                            self.flight=0.;
-                            self.dive=Dive::Ready;
-                            self.buffer=0.;
-                            self.grace=0.;
-                            event=10;
+                        if self.stun <= 0.
+                            && rel.abs() < 0.77
+                            && (self.x - c.keeper_x).abs() < 1.25
+                            && self.y < 1.38
+                            && self.y > -1.
+                        {
+                            let side = if self.x >= c.keeper_x { 1. } else { -1. };
+                            self.impulse = [side * 8.6, -7.2];
+                            self.stun = 1.1;
+                            self.vy = 6.9;
+                            self.air_jump = false;
+                            self.flight = 0.;
+                            self.dive = Dive::Ready;
+                            self.buffer = 0.;
+                            self.grace = 0.;
+                            event = 10;
                         }
                     }
                     Trap::Wall => {
@@ -1147,8 +1176,8 @@ impl Player {
                                 [-speed * m[2], -speed * m[0]]
                             };
                             self.stun = 1.1;
-                            self.air_jump=false;
-                            self.flight=0.;
+                            self.air_jump = false;
+                            self.flight = 0.;
                             self.dive = Dive::Ready;
                             self.vy = 6.9;
                             self.buffer = 0.;
@@ -1175,7 +1204,7 @@ impl Player {
                         self.vy = 0.;
                         if f.kind == Spring && self.d > f.d + 0.1 {
                             self.vy = 14.;
-                            self.air_jump=true;
+                            self.air_jump = true;
                             self.grounded = false;
                             self.dive = Dive::Ready;
                             self.grace = 0.;
@@ -1204,13 +1233,15 @@ impl Player {
                     && (y - self.y - 0.85).abs() < 1.5
                 {
                     self.stars |= 1 << i;
-                    self.last_prize=None;
-                    self.reward_time=0.85;
+                    self.last_prize = None;
+                    self.reward_time = 0.85;
                     event = 5;
                 }
             }
-            let pickup=self.collect(c, now);
-            if pickup!=0 {event=pickup;}
+            let pickup = self.collect(c, now);
+            if pickup != 0 {
+                event = pickup;
+            }
         }
         event
     }

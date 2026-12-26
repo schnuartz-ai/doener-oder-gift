@@ -7,6 +7,7 @@ pub const SKY: u32 = 5;
 pub const EAR: u32 = 6;
 pub const FLAT: u32 = 7;
 pub const LEAF: u32 = 8;
+pub const HOOP: u32 = 9;
 pub const WHITE: u32 = 0xffffff;
 pub const INK: u32 = 0x25164e;
 pub const GOLD: u32 = 0xffd125;
@@ -151,6 +152,19 @@ impl Mesh {
         s.grid(0, seg, rings as u32);
         s
     }
+    fn hoop() -> Self {
+        let mut s = Self::default();
+        for j in 0..=10 {
+            let (z, r) = (TAU * j as f32 / 10.).sin_cos();
+            for i in 0..=36 {
+                let (y, x) = (TAU * i as f32 / 36.).sin_cos();
+                let radius = 0.86 + 0.14 * r;
+                s.push([x * radius, y * radius, z * 0.14], [x * r, y * r, z], 0.);
+            }
+        }
+        s.grid(0, 36, 10);
+        s
+    }
     fn star() -> Self {
         let mut s = Self::default();
         for sign in [-1., 1.] {
@@ -206,6 +220,7 @@ impl Mesh {
             Self::round(EAR),
             Self::block(0.013),
             Self::frond(),
+            Self::hoop(),
         ]
     }
     pub fn upload(&self, id: u32) -> [u32; 7] {

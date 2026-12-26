@@ -21,8 +21,17 @@ assert(header[5]>0)
 tick(640,450)
 for(let i=0;i<20;i++)tick()
 assert(tick(640,615)&4)
-assert.equal(game.write_save(),20)
+assert.equal(game.write_save(),header[21])
+assert.equal(header[21],340)
+const saved=new Uint32Array(game.memory.buffer,header[20],header[21]/4)
+saved[5]=85; saved[6]=10000
+assert.equal(game.load_save(header[21]),1)
+assert.equal(game.write_save(),header[21])
+assert.equal(saved[5],85)
+assert.equal(saved[6],10000)
 assert.equal(game.load_save(20),1)
+game.write_save()
+assert.equal(saved[5],0)
 assert.equal(game.load_save(15),0)
 u[4]=1
 let maxDraw=0,maxHud=0

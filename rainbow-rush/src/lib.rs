@@ -10,6 +10,9 @@ use game::*;
 use geometry::*;
 use ui::*;
 
+const SAVE_WORDS: usize = 5 + 2 * RECORDS;
+const SAVE_BYTES: u32 = (SAVE_WORDS * 4) as u32;
+
 // Stable buffers for the single-threaded Iris wasm-v1 host. All sizes in
 // the ABI header are bytes, except draw and audio counts.
 #[repr(C, align(8))]
@@ -18,7 +21,7 @@ struct App {
     input: [u32; 32],
     touch: [u32; 32],
     sound: [u32; 5],
-    save: [u32; 5],
+    save: [u32; SAVE_WORDS],
     inbox: [u32; 8192],
     out: [u32; net::OUT_WORDS],
     hud: Vec<u32>,
@@ -47,7 +50,7 @@ pub extern "C" fn init(_seed: i32, _role: i32) -> u32 {
         input: [0; 32],
         touch: [0; 32],
         sound: [0; 5],
-        save: [0; 5],
+        save: [0; SAVE_WORDS],
         inbox: [0; 8192],
         out: [0; net::OUT_WORDS],
         hud: Vec::with_capacity(15000),
@@ -71,7 +74,7 @@ pub extern "C" fn init(_seed: i32, _role: i32) -> u32 {
     h[17] = a.out.as_ptr() as u32;
     h[18] = (a.out.len() * 4) as u32;
     h[20] = a.save.as_ptr() as u32;
-    h[21] = 20;
+    h[21] = SAVE_BYTES;
     h[31] = a.touch.as_ptr() as u32;
     let address = h.as_ptr() as u32;
     unsafe { APP = Some(a) };
@@ -160,14 +163,17 @@ pub extern "C" fn step(ms: f32) -> u32 {
 pub extern "C" fn write_save() -> u32 {
     let a = app();
     let g = &a.game;
-    a.save = [0x525231, g.skin, g.custom, g.completed, g.sound as u32];
-    20
+    a.save[..5].copy_from_slice(&[0x525231, g.skin, g.custom, g.completed, g.sound as u32]);
+    for (dst, rec) in a.save[5..].chunks_exact_mut(2).zip(g.records) {
+        dst.copy_from_slice(&[rec.points, rec.ticks]);
+    }
+    SAVE_BYTES
 }
 #[no_mangle]
 pub extern "C" fn load_save(len: u32) -> u32 {
     let a = app();
     let s = a.save;
-    if len != 20
+    if (len != 20 && len != SAVE_BYTES)
         || s[0] != 0x525231
         || s[1] > 1023
         || s[2] > 1023
@@ -182,6 +188,17 @@ pub extern "C" fn load_save(len: u32) -> u32 {
         g.custom = s[2];
         g.completed = s[3];
         g.sound = s[4] == 1;
+        g.records.fill(Record::default());
+        if len == SAVE_BYTES {
+            for (dst, pair) in g.records.iter_mut().zip(s[5..].chunks_exact(2)) {
+                if pair[0] <= 6000 && pair[1] > 0 && pair[1] <= 45_000_000 {
+                    *dst = Record {
+                        points: pair[0],
+                        ticks: pair[1],
+                    };
+                }
+            }
+        }
     }
     1
 }

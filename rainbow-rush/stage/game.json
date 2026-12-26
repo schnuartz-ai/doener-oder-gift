@@ -1,7 +1,7 @@
 {
  "engine": "wasm-v1",
  "title": "Rainbow Rush 3D",
- "objective": "Acht 3D-Welten für 1–5 Spieler. Hebt Stangen gemeinsam, klettert im Dschungel und öffnet Brücken und Lasertore!",
+ "objective": "Sammelt Ringe und Früchte, fliegt durch acht Welten und meistert die Teamaufgaben. Bei Punktgleichstand gewinnt die schnellere Zeit!",
  "multiplayer": true,
  "netMode": "host",
  "maxPlayers": 5,
@@ -12,7 +12,8 @@
    {"action":"Links", "key":"KeyA"},
    {"action":"Rückwärts", "key":"KeyS"},
    {"action":"Rechts", "key":"KeyD"},
-   {"action":"Springen", "key":"Space"},
+   {"action":"Springen / Doppelsprung / Fliegen (halten)", "key":"Space"},
+   {"action":"Bestenliste", "key":"KeyB"},
    {"action":"Hechten (auch im Sprung)", "key":"ShiftLeft"},
    {"action":"Nach hinten schauen (halten)", "key":"KeyC"},
    {"action":"Nehmen / Stange greifen (halten)", "key":"KeyF"},

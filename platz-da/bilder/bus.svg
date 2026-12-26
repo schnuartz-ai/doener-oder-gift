@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 572" stroke="#152339" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="yellow" x2="0" y2="1">
+      <stop stop-color="#ffe964"/><stop offset=".18" stop-color="#ffce28"/>
+      <stop offset=".73" stop-color="#ffb712"/><stop offset="1" stop-color="#f78a12"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#51b8e3"/><stop offset="1" stop-color="#bffaf5"/>
+    </linearGradient>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.3" stroke="none" fill="#344153"/>
+    </pattern>
+    <g id="tyre">
+      <rect x="89" y="469" width="85" height="93" rx="18" fill="#273346" stroke-width="6"/>
+      <path d="M92 516h79v26q0 17-17 17h-10v-14h-6v14h-16v-14h-6v14h-8q-16 0-16-16Z" stroke="none" fill="#111b2d"/>
+      <path d="M99 538v7q0 5 5 6" fill="none" stroke="#536077" stroke-width="4"/>
+    </g>
+    <g id="mirror">
+      <path d="M85 114H40q-16 0-16 16v61m1 58q0 12 16 12h32" fill="none" stroke-width="15"/>
+      <path d="M85 112H40q-16 0-16 16v32" fill="none" stroke="#75859c" stroke-width="4"/>
+      <rect x="6" y="144" width="40" height="106" rx="14" fill="#293b55"/>
+      <path d="M11 193v-32q0-12 11-12h8q7 0 10 5H25q-9 0-9 14v25Z" fill="#8a9bb2" stroke="none"/>
+      <path d="M11 221v10q0 14 12 14h6q12 0 12-14v-13q-4 16-16 16t-14-13" fill="#19273b" stroke="none"/>
+    </g>
+    <g id="indicators">
+      <rect x="92" y="44" width="71" height="25" rx="12.5" fill="#e88a15" stroke="#ca7016" stroke-width="2"/>
+      <g stroke-width="4">
+        <circle cx="109" cy="54" r="13" fill="#e54a23"/><circle cx="146" cy="54" r="13" fill="#ff9619"/>
+      </g>
+      <path d="M103 54q1-7 8-7m29 7q1-7 8-7" stroke-width="4" fill="none" stroke="#fff9bd"/>
+    </g>
+    <g id="lamp">
+      <path d="M78 450q0-21 22-21h64q19 0 19 24t-19 24h-64q-22 0-22-21Z" fill="#37455a"/>
+      <path d="M86 454q0-16 13-16h16v30H99q-13 0-13-14" fill="#ff8723" stroke-width="3"/>
+      <path d="M92 450q0-6 7-6h10" stroke="#ffd469" stroke-width="4" fill="none"/>
+      <circle cx="147" cy="453" r="29" fill="#8095aa"/>
+      <circle cx="147" cy="453" r="22" fill="#ffe685" stroke-width="3"/>
+      <path d="M128 450a19 19 0 0 1 36-4q-3 17-21 17-13 0-15-13" stroke="none" fill="#fffee4"/>
+      <path d="m136 451 8-9m-3 15 14-15" stroke="#fff" stroke-width="4"/>
+    </g>
+    <g id="window">
+      <path d="M87 129q0-19 17-19h24l10 133v141H87Z" fill="url(#glass)" stroke-width="4"/>
+      <path d="m90 193 38-52v23l-38 50zm0 32 40-53v7l-40 54zm0 85 43-59v14l-43 61Z" fill="#fff" opacity=".53" stroke="none"/>
+      <path d="M87 242h44v12H87Z" fill="#425878" stroke-width="3"/>
+    </g>
+  </defs>
+  <ellipse cx="310" cy="551" rx="277" ry="20" stroke="none" fill="#172339" opacity=".32"/>
+  <use href="#tyre"/><use href="#tyre" transform="translate(620 0) scale(-1 1)"/>
+  <use href="#mirror"/><use href="#mirror" transform="translate(620 0) scale(-1 1)"/>
+  <!-- Karosserie -->
+  <path d="M55 482V107Q55 20 133 12Q170 6 310 6t177 6q78 8 78 95v375q0 40-40 40H95q-40 0-40-40Z" fill="url(#yellow)" stroke-width="7"/>
+  <path d="M61 159v-54q0-83 82-87 162-12 335 0 35 4 55 21-40-15-111-15H186Q64 24 61 159Z" stroke="none" fill="#fff6a2"/>
+  <path d="M545 47q15 24 15 64v347q0 45-36 45H94q-31 0-34-37v-85q2 34 39 34h397q48 0 48-38V108Z" stroke="none" fill="#f69713"/>
+  <path d="M67 121v117m0 14v22m3 116q0 28 33 28h68m12 0h19" fill="none" stroke="#ffe968" stroke-width="6"/>
+  <use href="#indicators"/><use href="#indicators" transform="translate(620 0) scale(-1 1)"/>
+  <!-- Zielanzeige -->
+  <rect x="181" y="24" width="258" height="56" rx="14" fill="#ec9019" stroke="none"/>
+  <rect x="181" y="20" width="258" height="55" rx="13" fill="#41536a"/>
+  <rect x="188" y="27" width="244" height="41" rx="7" stroke-width="3" fill="#172135"/>
+  <rect x="188" y="27" width="244" height="41" rx="7" fill="url(#dots)" stroke="none"/>
+  <!-- Fahrgastraum -->
+  <rect x="77" y="87" width="466" height="321" rx="31" fill="#3c526a" stroke-width="6"/>
+  <rect x="85" y="96" width="450" height="303" rx="24" fill="#20354b" stroke-width="4"/>
+  <path d="M93 242h434v145H93Z" fill="#192a41" stroke="none"/>
+  <use href="#window"/><use href="#window" transform="translate(620 0) scale(-1 1)"/>
+  <path d="M124 103h372l-15 18H139Z" fill="#304961" stroke="none"/>
+  <path d="M121 404h379" stroke="#26364a" stroke-width="9"/>
+  <!-- Scheinwerfer, Kühler und Stoßstange -->
+  <use href="#lamp"/><use href="#lamp" transform="translate(620 0) scale(-1 1)"/>
+  <rect x="216" y="429" width="188" height="48" rx="14" fill="#f18f0f" stroke="none"/>
+  <path d="M230 435h160m-160 16h160m-155 16h150" fill="none" stroke-width="9"/>
+  <path d="M232 437h156m-156 16h156m-151 16h146" fill="none" stroke="#4b5060" stroke-width="2.5"/>
+  <path d="M67 492h486q21 0 21 18v5q0 18-21 18H67q-21 0-21-18v-5q0-18 21-18Z" fill="#34455b" stroke-width="6"/>
+  <path d="M52 517q5 5 18 5h480q12 0 18-6-2 12-18 12H70q-16 0-18-11Z" fill="#202c42" stroke="none"/>
+  <path d="M56 505q3-6 15-6h163m152 0h161" fill="none" stroke="#7489a1" stroke-width="5"/>
+  <rect x="245" y="490" width="130" height="42" rx="7" fill="#fffbee"/>
+  <path d="M255 510h1m108 0h1" stroke="#89929a" stroke-width="5"/>
+</svg>

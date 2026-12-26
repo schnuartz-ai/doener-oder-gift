@@ -1,11 +1,17 @@
-# Döner oder Gift?
+# Spielhalle
 
-Ein browserbasiertes Pixel-Art-Spiel über Vertrauen, verdächtige Zutaten und
-die wichtigste Frage am Imbiss.
+**[▶ Spielhalle öffnen](https://schnuartz-ai.github.io/doener-oder-gift/)**
 
-**[▶ Jetzt Döner testen](https://schnuartz-ai.github.io/doener-oder-gift/)**
+Zwei Spiele für Handy und PC. Das Gamepad oben links führt zurück zur Auswahl.
+Beim Wechsel im selben Tab bleiben beide Partien bis zum Neuladen geöffnet.
 
-## Das Spiel
+## [Platz da!](https://schnuartz-ai.github.io/doener-oder-gift/#platz-da)
+
+Finde in zwölf Rätseln die richtige Sitzordnung für den Bus und das Kino.
+Ziehe die Köpfe auf die Sitze oder tippe erst einen Kopf und dann einen Sitz an.
+In der [Anleitung](platz-da/README.md) findest du Spielregeln und Hinweise zur Offline-Datei.
+
+## [Döner oder Gift?](https://schnuartz-ai.github.io/doener-oder-gift/#doener)
 
 Du kaufst zehn Döner. Frage nach und vergleiche die Aussage mit deiner
 Beobachtung. Ein Widerspruch kann dein Bauchgefühl bestätigen. Bei einer
@@ -19,19 +25,27 @@ mitgeliefert, darum gibt es keinen Server und keinen KI-API-Schlüssel.
 
 ## Lokal spielen
 
-Öffne `index.html` in einem aktuellen Browser. Das Spiel funktioniert offline.
-Der Ton kann direkt im Spiel stummgeschaltet werden.
+Öffne `index.html` in einem aktuellen Browser. Für beide Spiele sind alle Bilder,
+Schriften und Sounds lokal vorhanden. Zum Testen mit denselben Pfaden wie auf
+GitHub Pages kannst du einen lokalen Webserver starten.
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Öffne anschließend [die lokale Spielhalle](http://127.0.0.1:8000/).
 
 ## Spielregeln testen
 
 ```powershell
-node --test tests/spiel.test.cjs
+node --test tests/spiel.test.cjs platz-da/tests/raetsel.test.cjs
 ```
 
 ## Projektdateien
 
-- `index.html` enthält die Spieloberfläche.
-- `spiel.css` enthält Layout und Pixel-Art-Styling.
+- `index.html`, `spielhalle.css` und `spielhalle.js` bilden die Spielauswahl.
+- `platz-da/` enthält das Sitzrätsel mit allen zugehörigen Dateien.
+- `doener.html` und `spiel.css` enthalten die Spieloberfläche des Imbisses.
 - `faelle.js` enthält die Dialoge und Rundenlogik.
 - `spiel.js` verwaltet Spielstand, Sound und Benutzeraktionen.
 - `bilder/Grafiken.md` dokumentiert die lokal gespeicherten Spielgrafiken.

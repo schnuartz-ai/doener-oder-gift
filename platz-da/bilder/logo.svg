@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 119" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gold" x2="0.06" y2="1">
+      <stop stop-color="#fff68a"/><stop offset=".36" stop-color="#ffdf32"/><stop offset="1" stop-color="#ffac0b"/>
+    </linearGradient>
+    <linearGradient id="cream" x2="0" y2="1">
+      <stop offset=".55" stop-color="#fffef3"/><stop offset="1" stop-color="#ffe4a3"/>
+    </linearGradient>
+    <path id="a" fill-rule="evenodd" d="M0 72 16 1Q29-2 46 0L65 70 41 73 38 60H25L23 73ZM26 44H36L31 20Z"/>
+    <g id="platz" fill-rule="evenodd">
+      <path transform="translate(48 25) rotate(-8)" d="M0 0Q52-12 53 21 55 48 24 50L23 72 0 73ZM23 16V33Q33 33 33 24 33 15 23 16Z"/>
+      <path transform="translate(107 21) rotate(2)" d="M0 1 24 0 22 51 38 49 39 71 0 72Z"/>
+      <use href="#a" transform="translate(143 18) rotate(-4)"/>
+      <path transform="translate(196 14) rotate(-2)" d="M-1 0H54L55 20 39 21 40 71 16 73 15 22 0 22Z"/>
+      <path transform="translate(252 12) rotate(3)" d="M0 0H51L50 17 26 52 50 51 49 71 0 72-1 55 24 19 1 20Z"/>
+    </g>
+    <g id="da" transform="translate(4 0)">
+      <path transform="translate(317 22) rotate(-6)" fill-rule="evenodd" d="M0 0Q58-9 58 34 60 77 0 72ZM23 19V53Q36 53 36 35 36 18 23 19Z"/>
+      <use href="#a" transform="translate(379 17) rotate(5)"/>
+      <path transform="translate(452 26) rotate(12)" d="M-1-3 23-5 19 44 2 45ZM0 61a11 11 0 1 1 22 0 11 11 0 1 1-22 0"/>
+    </g>
+    <g id="all"><use href="#platz"/><use href="#da"/></g>
+  </defs>
+  <g transform="translate(9 1) skewX(-5)">
+    <g stroke="#142239" fill="#142239" stroke-width="14">
+      <use href="#all" y="7"/><use href="#all"/>
+    </g>
+    <use href="#platz" y="4" fill="#e17319"/>
+    <use href="#da" y="4" fill="#e78b31"/>
+    <use href="#platz" fill="url(#gold)"/><use href="#da" fill="url(#cream)"/>
+    <path d="m53 42-1-12 13-3m47 12 1-11 8-1m52 1 2-5 10-1m17 4v-6h19m37 5v-7h16" fill="none" stroke="#fffac6" stroke-width="4"/>
+    <path d="m25 49-18-5m18 18H1m26 13-13 3" stroke="#152339" stroke-width="7"/>
+  </g>
+</svg>

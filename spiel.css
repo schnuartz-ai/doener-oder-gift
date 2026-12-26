@@ -136,7 +136,10 @@ h1 {
 .hearts .empty { opacity: .43; filter: grayscale(1) brightness(.66) }
 .score { gap: .22em; padding-left: .4em; border-left: .09em solid #69526a; line-height: .96 }
 .score svg { width: .91em; height: .91em }
-.tools { gap: .34em }
+.tools, .left-tools { display: flex; align-items: center; gap: .34em }
+.left-tools img { width: 75%; filter: drop-shadow(0 2px #180c24) }
+.left-tools .square { padding-inline: 0 }
+.left-tools a:focus-visible { outline: 4px solid white; outline-offset: 3px }
 .round #round { margin-left: .27em; color: #ffda56 }
 .round .total { color: #f3d9cd }
 .square { width: 1.78em; padding: 0 0 .06em }
@@ -421,6 +424,7 @@ dialog::backdrop { background: linear-gradient(#12051f40, #12051fbd 20%, #12051f
 @media (max-width: 355px) {
   :root { --unit: 2px }
   header { font-size: 18px }
+  .round .total { display: none }
 }
 @media (max-height: 540px) and (aspect-ratio > 1/1) {
   :root { --unit: 2px }

@@ -336,7 +336,7 @@ fn stick_keeps_the_same_finger_outside_the_circle_and_during_jump() {
         let mut touch = [0; 32];
         touch[..4].copy_from_slice(&[1, 65536 + 18, cx.to_bits(), (cy - 0.8 * s * k).to_bits()]);
         let mut u = Ui::new(input, touch, vec![], vec![]);
-        u.controls(false, Dive::Ready, &mut stick, 1. / 60.);
+        u.controls(false, Dive::Ready, &mut stick, 1. / 60., true);
         assert!(u.ctrl.d > 0.95 && !u.ctrl.jump);
         touch[..7].copy_from_slice(&[
             2,
@@ -348,10 +348,10 @@ fn stick_keeps_the_same_finger_outside_the_circle_and_during_jump() {
             (cy - 3. * s * k).to_bits(),
         ]);
         let mut u = Ui::new(input, touch, vec![], vec![]);
-        u.controls(false, Dive::Ready, &mut stick, 1. / 60.);
+        u.controls(false, Dive::Ready, &mut stick, 1. / 60., true);
         assert!(u.ctrl.d > 0.8 && u.ctrl.x > 0.5 && u.ctrl.jump);
         let mut u = Ui::new(input, [0; 32], vec![], vec![]);
-        u.controls(false, Dive::Ready, &mut stick, 1. / 60.);
+        u.controls(false, Dive::Ready, &mut stick, 1. / 60., true);
         assert!(stick.is_none() && u.ctrl.d == 0.);
     }
 }

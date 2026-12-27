@@ -112,14 +112,26 @@ impl Game {
         } else {
             "Bestenliste"
         };
-        u.panel(x, y - 279., width, 69., 0);
-        u.text(x, y - 282., width - 32., 38., INK, title);
-        u.panel(x, y - 35., width, 409., 4);
+        u.panel(x, y - 272., width, 64., 0);
+        u.text(x, y - 275., width - 32., 36., INK, title);
+        // A flat background keeps tall scoreboards crisp instead of stretching
+        // the small rounded panel artwork.
+        let top = y - 226.;
+        let bottom = y + 206.;
+        u.rect(x - width / 2., top, width, bottom - top, rgba(0x2a1d5c));
+        u.rect(x - width / 2. + 16., top + 2., width - 32., 2., rgba(0x7565a8));
+        u.rect(
+            x - width / 2. + 16.,
+            bottom - 4.,
+            width - 32.,
+            2.,
+            rgba(0x7565a8),
+        );
         u.text(
             x,
-            y - 212.,
+            y - 202.,
             width - 28.,
-            27.,
+            25.,
             GOLD,
             &format!(
                 "{}  {} Pkt.   /   {}",
@@ -138,18 +150,18 @@ impl Game {
             (time, "Zeit", 0.19),
             (falls, "Stürze", 0.13),
         ] {
-            u.text(xx, y - 176., width * span, 18., 0xd8d3ff, txt);
+            u.text(xx, y - 170., width * span, 17., 0xd8d3ff, txt);
         }
         let order = self.ranking();
         for (rank, &i) in order[..count].iter().enumerate() {
-            let yy = y - 145. + rank as f32 * 44.;
+            let yy = y - 141. + rank as f32 * 40.;
             let p = &self.players[i];
             let col = TEAM_COLORS[i];
             u.panel(
                 x,
                 yy,
-                width - 24.,
-                43.,
+                width - 28.,
+                38.,
                 if i == self.active { 2 } else { 4 },
             );
             let ink = if i == self.active { INK } else { WHITE };
@@ -157,11 +169,11 @@ impl Game {
                 x - width * 0.411,
                 yy - 2.,
                 28.,
-                21.,
+                20.,
                 ink,
                 &format!("{}.", rank + 1),
             );
-            u.rect(x - width * 0.373, yy - 11., 5., 19., rgba(col));
+            u.rect(x - width * 0.373, yy - 10., 5., 17., rgba(col));
             let label = if count == 1 {
                 "Du".to_string()
             } else {
@@ -171,7 +183,7 @@ impl Game {
                 name,
                 yy - 2.,
                 width * 0.214,
-                if small { 18. } else { 22. },
+                if small { 17. } else { 21. },
                 ink,
                 self.peer_of(i),
                 &label,
@@ -180,7 +192,7 @@ impl Game {
                 score,
                 yy - 2.,
                 width * 0.147,
-                24.,
+                22.,
                 ink,
                 &self.course.points(p).to_string(),
             );
@@ -188,7 +200,7 @@ impl Game {
                 time,
                 yy - 2.,
                 width * 0.221,
-                21.,
+                20.,
                 ink,
                 &format_time(self.times[i]),
             );
@@ -196,7 +208,7 @@ impl Game {
                 falls,
                 yy - 2.,
                 width * 0.109,
-                21.,
+                20.,
                 ink,
                 &p.deaths.to_string(),
             );
@@ -221,22 +233,22 @@ impl Game {
             .enumerate()
             {
                 let xx = x + if j % 2 == 0 { -0.226 } else { 0.226 } * width;
-                let yy = y - 95. + (j / 2) as f32 * 49.;
+                let yy = y - 93. + (j / 2) as f32 * 38.;
                 u.text(
                     xx,
                     yy,
                     width * 0.418,
-                    22.,
+                    20.,
                     WHITE,
                     &format!("{title}  {n} x {rate}"),
                 );
             }
-            u.icon(x - 75., y + 1., 31., 11);
+            u.icon(x - 75., y - 8., 29., 11);
             u.text(
                 x + 11.,
-                y,
+                y - 9.,
                 width * 0.54,
-                21.,
+                20.,
                 GOLD,
                 &format!(
                     "Sterne  {} / {}   x 5",
@@ -245,7 +257,8 @@ impl Game {
                 ),
             );
         }
-        self.chart(u, x, y + 100., width - 46.);
+        let chart_y = if count == 1 { y + 80. } else { y + 104. };
+        self.chart(u, x, chart_y, width - 46.);
         let rec = self.records[self.record_index()];
         let text = if rec.ticks != 0 {
             format!(
@@ -263,7 +276,7 @@ impl Game {
         } else {
             "Goldring +10    Himmelsring +25".into()
         };
-        u.panel(x, y + 193., width, 49., 2);
-        u.text(x, y + 191., width - 24., 23., INK, &text);
+        u.panel(x, y + 178., width, 42., 2);
+        u.text(x, y + 176., width - 24., 21., INK, &text);
     }
 }

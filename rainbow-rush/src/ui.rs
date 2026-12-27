@@ -252,7 +252,14 @@ impl Ui {
         self.panel(x, y, width, 75., 4);
         self.text(x, y - 3., width - 29., 39., WHITE, text);
     }
-    pub fn controls(&mut self, online: bool, dive: Dive, stick: &mut Option<u32>, dt: f32) -> bool {
+    pub fn controls(
+        &mut self,
+        online: bool,
+        dive: Dive,
+        stick: &mut Option<u32>,
+        dt: f32,
+        can_grab: bool,
+    ) -> bool {
         let wide = self.w > 670.;
         let s = if wide {
             if self.flags & 2 != 0 {
@@ -382,20 +389,24 @@ impl Ui {
             INK,
             if show_key { "Shift" } else { "Hechten" },
         );
-        let gx = dx;
-        let gy = dy - ds * 1.08;
-        let grab_held = self.hit(gx, gy, ds * 1.05, ds * 1.05, false);
-        self.ctrl.grab |= grab_held;
-        self.panel(gx, gy, ds, ds, if grab_held { 5 } else { 3 });
-        self.icon(gx, gy - ds * 0.18, ds * 0.46, 1);
-        self.text(
-            gx,
-            gy + ds * 0.20,
-            ds * 0.82,
-            ds * 0.25,
-            INK,
-            if show_key { "F" } else { "Nehmen" },
-        );
+        if can_grab {
+            let gx = dx;
+            let gy = dy - ds * 1.08;
+            let grab_held = self.hit(gx, gy, ds * 1.05, ds * 1.05, false);
+            self.ctrl.grab |= grab_held;
+            self.panel(gx, gy, ds, ds, if grab_held { 5 } else { 3 });
+            self.icon(gx, gy - ds * 0.18, ds * 0.46, 1);
+            self.text(
+                gx,
+                gy + ds * 0.20,
+                ds * 0.82,
+                ds * 0.25,
+                INK,
+                if show_key { "F" } else { "Nehmen" },
+            );
+        } else {
+            self.ctrl.grab = false;
+        }
         let width = if show_key { size * 1.48 } else { size };
         let rear = self.keys & (1 << 11) != 0 || self.hit(jx, eye_y, width, size, false);
         self.panel(jx, eye_y, width, size, if rear { 3 } else { 2 });

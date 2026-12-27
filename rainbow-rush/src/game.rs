@@ -857,12 +857,14 @@ impl Game {
         let waiting = online && (self.net.role == 0 || self.present != self.course.all());
         let client = online && self.net.role == 2;
         let live = self.page == Play;
+        let can_grab = coop || self.course.bar.is_some_and(|b| !b.solved);
         let rear_view = live
             && u.controls(
                 self.net.role != 0,
                 self.players[self.active].dive,
                 &mut self.stick,
                 dt,
+                can_grab,
             );
         if !live {
             self.stick = None;

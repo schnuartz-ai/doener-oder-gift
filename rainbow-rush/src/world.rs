@@ -80,6 +80,7 @@ pub enum Trap {
     Pendulum,
     Boulder,
     Wind,
+    Monster,
 }
 #[derive(Clone, Copy)]
 pub struct Hazard {
@@ -105,6 +106,12 @@ impl Hazard {
     }
     pub fn boulder_x(self, t: f32) -> f32 {
         (t * 1.55 + self.d * 0.53 + self.side * 1.1).sin() * 3.05
+    }
+    pub fn monster_x(self, t: f32) -> f32 {
+        (t * 1.9 + self.d * 0.7 + self.side * 1.4).sin() * 3.1
+    }
+    pub fn monster_dir(self, t: f32) -> f32 {
+        (t * 1.9 + self.d * 0.7 + self.side * 1.4).cos().signum()
     }
 }
 
@@ -212,18 +219,18 @@ impl Course {
         let bank = if size > 2 { 12.8 } else { 7. };
         c.tile(Start, 0., 0., team_width, 9., 0.);
         let patterns = [
-            "jbczhgwjp",
-            "wpmchgzbrj",
-            "sbrchgjpwo",
-            "mpwchgrmsa",
-            "sjmchgpbrd",
-            "rpmchgswmo",
-            "wsmprchgbspmrd",
+            "jbczhgwqjp",
+            "wpmchgzbrjq",
+            "sbrchgjpwoq",
+            "mpwchgrmsaq",
+            "sjmchgpbrdq",
+            "rpmchgswmoq",
+            "wsmprchgbspmrdq",
             "vtfchgrtmbs",
-            "zawmdcgzsbrH",
-            "ozfcmoghkdzb",
-            "dzmbacgdzksH",
-            "zafmdocbgkdoszHbmr",
+            "zawmdcgzsbrHq",
+            "ozfcmoghkdzbq",
+            "dzmbacgdzksHq",
+            "zafmdocbgkdoszHbmrq",
         ];
         let mut side = 1.;
         for part in patterns[id].chars() {
@@ -387,6 +394,16 @@ impl Course {
                         d: kd,
                         side: 1.,
                     });
+                }
+                'q' => {
+                    c.tile(Tile, 0., 0., 8.5, 15., 0.);
+                    for i in 0..2 {
+                        c.traps.push(Hazard {
+                            kind: Trap::Monster,
+                            d: c.end - 4.5 - 6.5 * i as f32,
+                            side: if i == 0 { side } else { -side },
+                        });
+                    }
                 }
                 'g' => {
                     c.tile(Left, 0., 0., bank, 8., 0.);
@@ -911,6 +928,7 @@ pub struct Player {
     pub last_prize: Option<Prize>,
     pub reward_time: f32,
     pub flight: f32,
+    pub double: f32,
     pub slowed: f32,
     pub air_jump: bool,
     pub grace: f32,
@@ -945,6 +963,7 @@ impl Player {
             last_prize: None,
             reward_time: 0.,
             flight: 0.,
+            double: 0.,
             slowed: 0.,
             air_jump: false,
             grace: 0.1,
@@ -974,6 +993,7 @@ impl Player {
         self.stun = 0.;
         self.air_jump = false;
         self.flight = 0.;
+        self.double = 0.;
         self.reward_time = 0.;
         self.climb = 0;
         self.grip_delay = 0.;
@@ -1059,6 +1079,7 @@ impl Player {
             self.stun = (self.stun - step).max(0.);
             self.slowed = (self.slowed - step).max(0.);
             self.flight = (self.flight - step).max(0.);
+            self.double = (self.double - step).max(0.);
             self.reward_time = (self.reward_time - step).max(0.);
             if self.climb_step(c, step, input) {
                 continue;
@@ -1089,7 +1110,7 @@ impl Player {
                 self.buffer = 0.;
                 self.air_jump = false;
             } else if self.buffer > 0.
-                && (self.grace > 0. || self.air_jump)
+                && (self.grace > 0. || (self.air_jump && self.double > 0.))
                 && self.dive == Dive::Ready
             {
                 let first = self.grace > 0.;
@@ -1221,6 +1242,23 @@ impl Player {
                                 self.impulse = [side * 9.2, -4.8];
                                 self.stun = 1.05;
                                 self.vy = 6.4;
+                                self.air_jump = false;
+                                self.flight = 0.;
+                                self.dive = Dive::Ready;
+                                self.buffer = 0.;
+                                self.grace = 0.;
+                                event = 10;
+                            }
+                        }
+                    }
+                    Trap::Monster => {
+                        if self.stun <= 0. && rel.abs() < 0.82 {
+                            let mx = h.monster_x(now);
+                            if (self.x - mx).abs() < 1.08 && self.y < 1.28 {
+                                let side = if self.x >= mx { 1. } else { -1. };
+                                self.impulse = [side * 8.4, -4.4];
+                                self.stun = 0.95;
+                                self.vy = 6.2;
                                 self.air_jump = false;
                                 self.flight = 0.;
                                 self.dive = Dive::Ready;

@@ -598,6 +598,7 @@ impl World {
                 Trap::Wind => -9.,
                 Trap::Boulder => -2.6,
                 Trap::Pendulum => -2.2,
+                Trap::Monster => -2.0,
                 _ => -1.6,
             };
             if depth(h.d) < near || depth(h.d) > 54. {
@@ -611,6 +612,7 @@ impl World {
                 Trap::Pendulum => self.pendulum(m, *h, t),
                 Trap::Boulder => self.boulder(m, *h, t),
                 Trap::Wind => self.fan(m, *h, t),
+                Trap::Monster => self.monster(m, *h, t),
                 Trap::Wall => {
                     if depth(h.d) < -0.72 {
                         continue;
@@ -794,6 +796,13 @@ impl World {
                         );
                     }
                 }
+            }
+            if a.double > 0. && a.flight <= 0. {
+                self.draw(
+                    HOOP,
+                    m.at(0., 0.13, 0.).rx(PI * 0.5).scale(0.7, 0.7, 0.26),
+                    0xffd125,
+                );
             }
             if a.slowed > 0. {
                 self.draw(

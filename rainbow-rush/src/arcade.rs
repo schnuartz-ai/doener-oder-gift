@@ -57,6 +57,31 @@ impl World {
                 self.block(m.at(0., 0.45, 0.).rz(0.34), 0.08, 0.32, 0.08, 0x783338);
                 self.ball(m.at(0.13, 0.53, 0.).rz(0.49), 0.44, 0.19, 0.21, 0x5bfd48);
             }
+            Feather => {
+                let m = m.rz(0.24 * (t * 2.5).sin());
+                self.block(m.at(0., 0., 0.).rz(0.55), 0.16, 1.05, 0.17, 0xffb21d);
+                for i in 0..4 {
+                    let q = i as f32 - 1.5;
+                    self.ball(
+                        m.at(q * 0.19, 0.16 + (1.5 - q.abs()) * 0.08, 0.03).rz(0.55),
+                        0.34,
+                        0.58,
+                        0.22,
+                        if i % 2 == 0 { 0xfff27a } else { 0x8ff7ff },
+                    );
+                }
+                self.draw(STAR, m.at(0., 0.67, 0.13).scale(0.3, 0.3, 0.15), WHITE);
+                if close {
+                    for s in [-1., 1.] {
+                        self.draw(
+                            STAR,
+                            m.at(0.52 * s, 0.2 + 0.12 * (t * 5. + s).sin(), 0.15)
+                                .scale(0.2, 0.2, 0.12),
+                            WHITE,
+                        );
+                    }
+                }
+            }
             Potion => {
                 let m = m.rz(0.12 * (t * 3.).sin());
                 self.ball(m, 0.94, 1., 0.94, 0x36efff);
@@ -157,6 +182,42 @@ impl World {
                 0.1,
                 0.12,
                 if i % 2 == 0 { 0xd8fbff } else { WHITE },
+            );
+        }
+    }
+
+    pub(super) fn monster(&mut self, m: Mat, h: Hazard, t: f32) {
+        let x = h.monster_x(t);
+        let dir = h.monster_dir(t);
+        let bob = 0.07 * (t * 9. + h.d).sin();
+        let m = m.at(x, bob, 0.);
+        self.shadow(m.at(0., 0.045 - bob, 0.).scale(1.45, 0.02, 1.05));
+        // Round fuzzy body with little feet, horns and big eyes.
+        for s in [-1., 1.] {
+            let foot = m.at(s * 0.36, 0.1 + 0.05 * (t * 9. + s).sin(), 0.12);
+            self.ball(foot, 0.46, 0.28, 0.55, 0x5a1a7a);
+            self.ball(
+                m.at(s * 0.34, 0.83, 0.02).rz(-s * 0.32),
+                0.23,
+                0.42,
+                0.23,
+                0xffd125,
+            );
+            self.ball(m.at(s * 0.31, 0.69, 0.5), 0.29, 0.33, 0.15, WHITE);
+            self.ball(m.at(s * 0.31 + dir * 0.06, 0.67, 0.58), 0.15, 0.18, 0.09, INK);
+            self.ball(m.at(s * 0.54, 0.4, 0.34), 0.17, 0.11, 0.11, 0xff6598);
+        }
+        self.ball(m, 1.25, 1.02, 1.08, 0x9b3dff);
+        self.ball(m.at(0., -0.12, 0.34), 0.88, 0.64, 0.65, 0x5c1b9e);
+        self.ball(m.at(-0.28 * dir, 0.72, 0.08), 0.25, 0.12, 0.1, 0xfff27a);
+        // Jagged little mouth.
+        for i in 0..3 {
+            self.block(
+                m.at((i as f32 - 1.) * 0.25, 0.27, 0.5),
+                0.14,
+                0.17,
+                0.12,
+                WHITE,
             );
         }
     }

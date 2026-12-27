@@ -24,7 +24,7 @@ fn remote_dive(flags: u32) -> Dive {
 // gates and finishes the round. Never use an Iris peer id as an array index.
 const RUNNER: u32 = 0x52553250;
 const TEAM: u32 = 0x52553254;
-const BODY: usize = 13;
+const BODY: usize = 14;
 const BAR_AT: usize = 11 + BODY * MAX_PLAYERS;
 const SNAP: usize = BAR_AT + 6 + MAX_PLAYERS;
 pub const OUT_WORDS: usize = (2 + SNAP) * (MAX_PLAYERS - 1);
@@ -48,6 +48,7 @@ fn encode(p: Player, dst: &mut [u32]) {
         p.collected as u32,
         ((p.flight * 1000.).round() as u32) | (((p.slowed * 1000.).round() as u32) << 16),
         (p.collected >> 32) as u32,
+        (p.double * 1000.).round().min(60000.) as u32,
     ]);
 }
 fn decode(src: &[u32]) -> Option<Player> {
@@ -83,6 +84,7 @@ fn decode(src: &[u32]) -> Option<Player> {
     p.collected = src[10] as u64 | ((src[12] as u64) << 32);
     p.flight = ((src[11] & 65535).min(6000) as f32) * 0.001;
     p.slowed = ((src[11] >> 16).min(10000) as f32) * 0.001;
+    p.double = (src[13].min(60000) as f32) * 0.001;
     Some(p)
 }
 

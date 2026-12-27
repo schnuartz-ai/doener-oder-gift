@@ -7,6 +7,7 @@ pub enum Prize {
     Apple,
     Grapes,
     Potion,
+    Feather,
 }
 use Prize::*;
 impl Prize {
@@ -16,7 +17,7 @@ impl Prize {
             SkyRing => 25,
             Apple => 15,
             Grapes => 30,
-            Potion => 0,
+            Potion | Feather => 0,
         }
     }
     pub fn label(self) -> &'static str {
@@ -26,6 +27,7 @@ impl Prize {
             Apple => "Apfel",
             Grapes => "Trauben",
             Potion => "Flugtrank",
+            Feather => "Feder",
         }
     }
 }
@@ -43,6 +45,7 @@ impl Pickup {
     }
 }
 pub const FLIGHT: f32 = 6.;
+pub const DOUBLE: f32 = 12.;
 pub const SLOW: f32 = 10.;
 
 impl Course {
@@ -52,6 +55,7 @@ impl Course {
         // Each character sees their own set, including in pass-and-play.
         add(Ring, 0., 1.25, 7.8);
         add(Apple, -2.35, 0.95, 7.8);
+        add(Feather, 0., 1.3, 12.5);
         if self.id != JUNGLE {
             add(Potion, 2.35, 1.04, 7.8);
             for (x, d, y) in [(1.65, 13., 3.55), (0., 19.5, 5.25), (-1.5, 26., 5.8)] {
@@ -94,6 +98,7 @@ impl Course {
         }
         let last = lane + if self.keeper_d.is_some() { 25. } else { 13. };
         add(Potion, 2.25, 1., last - 1.);
+        add(Feather, -2.25, 1., last - 1.);
         for (x, d) in [(1.6, 6.), (0., 13.), (-1.5, 20.)] {
             add(SkyRing, x, if d < 8. { 4.35 } else { 5.8 }, last + d);
         }
@@ -154,6 +159,13 @@ impl Player {
                 self.grounded = false;
                 self.grace = 0.;
                 self.dive = Dive::Ready;
+                sound = 11;
+            }
+            if p.kind == Feather {
+                self.double = DOUBLE;
+                if !self.grounded {
+                    self.air_jump = true;
+                }
                 sound = 11;
             }
         }

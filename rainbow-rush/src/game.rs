@@ -493,10 +493,10 @@ impl Game {
                 u.heading(x, y - 228., width, "So geht’s");
                 let lines = [
                     "Laufe mit Stick, Pfeilen oder WASD.",
-                    "Zweimal springen, dann mit Shift hechten!",
+                    "Feder einsammeln für den Doppelsprung!",
                     "Flugtrank? Halte die Sprungtaste.",
-                    "Überspringe rote Strahlen, sie bremsen!",
-                    "Pendel, Kugeln und Wind: Springen oder ausweichen!",
+                    "Weiche Monstern, Kugeln, Pendeln und Wind aus!",
+                    "Rote Strahlen bremsen für 10 Sekunden.",
                     "Halte F oder Nehmen, um jemanden zu tragen.",
                     "Hebt Stangen zu zweit oder zu dritt hoch!",
                     "Ringe und Obst bringen Punkte.",
@@ -1231,8 +1231,7 @@ impl Game {
             } else if rear_view {
                 "Blick nach hinten"
             } else if p.flight > 0. {
-                dynamic = format!("Flug {:.1} s   /   Zum Steigen Sprung halten", p.flight);
-                dynamic.as_str()
+                "Zum Steigen die Sprungtaste halten!"
             } else if !self.launch {
                 dynamic = if slots.start & (1 << self.active) != 0 {
                     if local {
@@ -1365,11 +1364,18 @@ impl Game {
             } else if c.keeper_d.is_some_and(|d| (0.15..9.).contains(&(d - p.d))) {
                 "Weiche dem Torwart aus oder spring!"
             } else if p.slowed > 0. {
-                dynamic = format!(
-                    "Gebremst für {:.1} s   /   Nutze den Doppelsprung!",
-                    p.slowed
-                );
+                dynamic = if p.double > 0. {
+                    format!("Gebremst für {:.1} s   /   Doppelsprung aktiv!", p.slowed)
+                } else {
+                    format!("Gebremst für {:.1} s   /   Warte kurz ab!", p.slowed)
+                };
                 dynamic.as_str()
+            } else if c
+                .traps
+                .iter()
+                .any(|h| h.kind == Trap::Monster && p.d > h.d - 5. && p.d < h.d + 3.)
+            {
+                "Kleines Monster! Spring drüber oder weich aus!"
             } else if p.d < 6. && p.grounded && self.stage == 0 {
                 if slim || u.flags & 2 != 0 {
                     "Links den Stick ziehen, rechts springen"
@@ -1377,10 +1383,10 @@ impl Game {
                     "WASD oder Pfeile + Leertaste"
                 }
             } else if p.d < 16. && self.stage == 0 && p.dive == Dive::Ready {
-                if slim || u.flags & 2 != 0 {
-                    "Zweimal springen, dann hechten!"
+                if p.double > 0. {
+                    "Jetzt Doppelsprung + Hechten testen!"
                 } else {
-                    "Zweimal Leertaste, dann Shift!"
+                    "Feder holen für Doppelsprung + Hechten!"
                 }
             } else if c
                 .floors
@@ -1420,23 +1426,46 @@ impl Game {
                 u.panel(x, ty, hw, 55., 2);
                 u.text(x, ty - 3., hw - 32., 27., INK, hint);
             }
-            if p.reward_time > 0. && p.last_prize != Some(crate::prizes::Prize::Potion) {
+            let mut status_y = top + if coop { 196. } else { 120. };
+            let effects = [
+                (p.flight, crate::prizes::FLIGHT, 0x33edff, "Flugtrank"),
+                (p.double, crate::prizes::DOUBLE, 0xffd125, "Doppelsprung"),
+                (p.slowed, crate::prizes::SLOW, 0xff2648, "Bremsstrahl"),
+            ];
+            for (value, limit, col, label) in effects {
+                if value > 0. {
+                    u.panel(x, status_y, 324., 40., 4);
+                    u.text(
+                        x,
+                        status_y - 6.,
+                        292.,
+                        18.,
+                        WHITE,
+                        &format!("{label} endet in {:.1} s", value),
+                    );
+                    u.rect(x - 144., status_y + 9., 288., 6., rgba(0x3a2d6e));
+                    u.rect(
+                        x - 144.,
+                        status_y + 9.,
+                        288. * (value / limit).clamp(0., 1.),
+                        6.,
+                        rgba(col),
+                    );
+                    status_y += 46.;
+                }
+            }
+            if p.reward_time > 0.
+                && !matches!(
+                    p.last_prize,
+                    Some(crate::prizes::Prize::Potion) | Some(crate::prizes::Prize::Feather)
+                )
+            {
                 let (name, pts) = p
                     .last_prize
                     .map_or(("Stern", 5), |v| (v.label(), v.points()));
-                let yy = top + if coop { 200. } else { 135. } - 10. * (1. - p.reward_time);
+                let yy = status_y + 20. - 10. * (1. - p.reward_time);
                 u.panel(x, yy, 204., 44., 0);
                 u.text(x, yy - 2., 177., 22., INK, &format!("{name}  +{pts}"));
-            }
-            if p.flight > 0. || p.slowed > 0. {
-                let (value, limit, col) = if p.flight > 0. {
-                    (p.flight, crate::prizes::FLIGHT, 0x33edff)
-                } else {
-                    (p.slowed, crate::prizes::SLOW, 0xff2648)
-                };
-                let ty = top + if coop { 166. } else { 100. };
-                u.rect(x - 107., ty, 214., 8., rgba(INK));
-                u.rect(x - 105., ty + 2., 210. * value / limit, 4., rgba(col));
             }
             if waiting
                 && self.net.role == 0

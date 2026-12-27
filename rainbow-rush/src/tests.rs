@@ -1171,3 +1171,51 @@ fn boulder_and_pendulum_knock_back_without_counting_a_death() {
     assert_eq!(ev, 10);
     assert_eq!(p.deaths, 0);
 }
+
+#[test]
+fn double_jump_only_works_with_a_feather() {
+    let c = Course::new(0);
+    let feather = *c
+        .prizes
+        .iter()
+        .find(|p| p.kind == crate::prizes::Prize::Feather)
+        .unwrap();
+    let mut p = Player::new(0);
+    p.grounded = false;
+    p.grace = 0.;
+    p.air_jump = true;
+    p.double = 0.;
+    p.vy = -2.;
+    p.y = 3.;
+    p.buffer = 0.14;
+    p.advance(&c, true, 0.1, 0.016, Control::default());
+    assert!(p.vy < 0., "air jump worked without a feather");
+    let mut p = Player::new(0);
+    p.x = feather.x;
+    p.d = feather.d;
+    p.y = feather.y - 1.;
+    p.collect(&c, 0.);
+    assert!((p.double - crate::prizes::DOUBLE).abs() < 0.01);
+    p.grounded = false;
+    p.grace = 0.;
+    p.air_jump = true;
+    p.vy = -2.;
+    p.y = 3.;
+    p.buffer = 0.14;
+    p.advance(&c, true, 0.1, 0.016, Control::default());
+    assert!(p.vy > 5., "air jump did not trigger with feather");
+}
+
+#[test]
+fn little_monsters_patrol_and_knock_back_without_killing() {
+    let c = Course::new(0);
+    let h = *c.traps.iter().find(|h| h.kind == Trap::Monster).unwrap();
+    let t = (-h.d * 0.7 - h.side * 1.4) / 1.9;
+    let mut p = Player::new(0);
+    stand(&mut p, Pad(0., h.d));
+    let ev = p.advance(&c, true, t, 0.02, Control::default());
+    assert_eq!(ev, 10);
+    assert_eq!(p.deaths, 0);
+    let _ = h.monster_dir(t);
+    assert!(h.monster_x(t + 0.4).abs() > 0.2);
+}

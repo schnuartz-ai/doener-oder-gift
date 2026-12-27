@@ -109,6 +109,22 @@ nav { display: flex; gap: calc(.07 * var(--card)) }
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
+.rainbow .start {
+  white-space: nowrap;
+  font-size: 6.1cqh;
+  padding: .3em .49em .42em .76em;
+}
+.team-size {
+  display: inline-flex;
+  align-items: center;
+  gap: .28em;
+  padding: .28em .48em;
+  font-size: .81em;
+  border-radius: 2em;
+  color: #fff;
+  background: var(--ink);
+}
+.team-size svg { width: 1.24em; height: 1.04em }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .poster:hover { transform: translateY(-1.5%) scale(1.015) }
 }

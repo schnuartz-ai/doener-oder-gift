@@ -7,13 +7,17 @@ Beim Wechsel im selben Tab bleiben die Partien bis zum Neuladen geöffnet.
 
 ## [Rainbow Rush 3D](https://games.iris.to/npub1hcrkhzfjpm75mw039at8k4ufmqy4samrtjh6m5krvxldvh46xflqcd294r/rainbow-rush)
 
-Der 3D-Parcours öffnet sich in einem neuen Tab auf Iris Games. Wähle eine Figur oder
-erstelle über die drei Punkte deinen eigenen Avatar. Auf dem Handy läufst du mit den
-linken Pfeilen und springst rechts. Am PC funktionieren WASD oder Pfeiltasten und die Leertaste.
+Der 3D-Parcours mit zwölf Welten öffnet sich auf Iris Games. Spiele solo,
+abwechselnd an einem Gerät oder im **Online-Multiplayer für 2 bis 5 Personen**.
 
-Zu zweit öffnet ihr zuerst das Tor mit beiden Sternknöpfen. Bleibt später abwechselnd auf den
-Schaltern stehen, damit ihr beide die Brücke oder das Lasertor passieren könnt.
-Wählt dafür „Multiplayer“ und „Online spielen“ oder wechselt euch an einem Gerät ab.
+1. Wähle „Multiplayer“, eine Figur, die Welt und die Teamgröße.
+2. Klicke auf „Online spielen“. Mit „Open“ erscheint die Runde unter „Open sessions“.
+   Mit „Invite link“ können alle mit dem Einladungslink beitreten.
+3. Klicke auf „Host online“ und lass den Tab während der Runde geöffnet.
+
+Am Handy läufst du mit dem Stick und springst rechts. Am PC funktionieren WASD,
+Leertaste und Shift. Mit B öffnest du die Bestenliste. Mehr zu den Teamaufgaben,
+Früchten und Flugtränken steht in der [Spielanleitung](rainbow-rush/README.md).
 
 ## [Platz da!](https://schnuartz-ai.github.io/doener-oder-gift/#platz-da)
 
